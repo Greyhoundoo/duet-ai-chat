@@ -8,37 +8,18 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="bg-aurora" aria-hidden="true">
-    <span class="blob blob-1"></span>
-    <span class="blob blob-2"></span>
-    <span class="blob blob-3"></span>
-    <span class="grid-overlay"></span>
-  </div>
-
   <div class="app">
     <header class="topbar">
       <div class="brand">
         <span class="logo-mark" aria-hidden="true">
-          <svg viewBox="0 0 48 34" width="42" height="30" fill="none">
-            <defs>
-              <linearGradient id="logoA" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#5cc8ff" />
-                <stop offset="1" stop-color="#8b7cff" />
-              </linearGradient>
-              <linearGradient id="logoB" x1="1" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#ff7aa8" />
-                <stop offset="1" stop-color="#f6c453" />
-              </linearGradient>
-            </defs>
-            <circle cx="16" cy="17" r="12" stroke="url(#logoA)" stroke-width="2.2" fill="rgba(92,200,255,0.12)" />
-            <circle cx="32" cy="17" r="12" stroke="url(#logoB)" stroke-width="2.2" fill="rgba(255,122,168,0.12)" />
-            <circle cx="16" cy="17" r="3" fill="url(#logoA)" />
-            <circle cx="32" cy="17" r="3" fill="url(#logoB)" />
+          <svg viewBox="0 0 36 28" width="34" height="26" fill="none">
+            <circle cx="13" cy="14" r="11" stroke="currentColor" stroke-width="1.6" />
+            <circle class="logo-ring-b" cx="23" cy="14" r="11" stroke="currentColor" stroke-width="1.6" />
           </svg>
         </span>
         <span class="brand-text">
           <strong data-en="Duet">Дуэт</strong>
-          <small>AI dialogue studio</small>
+          <small data-en="AI dialogue transcript">стенограмма дискуссии</small>
         </span>
       </div>
 
@@ -292,36 +273,26 @@
 
         <section class="feed" id="feed" aria-live="polite" aria-label="Лента диалога" data-en-aria="Dialogue feed">
           <div class="empty-state" id="emptyState">
-            <div class="empty-hero">
-              <div class="empty-orbit" aria-hidden="true">
-                <span class="orbit-ring"></span>
-                <span class="orbit-ring ring-2"></span>
-                <span class="orb orb-a" data-empty-avatar="a">P</span>
-                <span class="orb orb-b" data-empty-avatar="b">G</span>
-                <span class="orbit-spark"></span>
-              </div>
-              <p class="eyebrow" data-en="Local OpenCode · two models · one moderator">Локальный OpenCode · две модели · один модератор</p>
-              <h2><span data-en="Two minds.">Два разума.</span><br /><span class="grad-text" data-en="One dialogue.">Один диалог.</span></h2>
-              <p class="empty-lead" data-en="Set a topic or attach files — the agents will discuss it simultaneously or one by one. You can pause, stop the debate and step in as the moderator.">Задайте тему или прикрепите файлы — агенты обсудят её одновременно либо по очереди. Вы можете ставить паузу, останавливать спор и вмешиваться как модератор.</p>
+            <div class="empty-pair" aria-hidden="true">
+              <span class="empty-initial empty-initial-a" data-empty-avatar="a">А</span>
+              <span class="empty-vs">vs</span>
+              <span class="empty-initial empty-initial-b" data-empty-avatar="b">К</span>
             </div>
+            <p class="eyebrow" data-en="Local OpenCode · two agents · one moderator">Локальный OpenCode · два агента · один модератор</p>
+            <h2 data-en="What are we debating?">О чём спорим?</h2>
+            <p class="empty-lead" data-en="Set a topic above or attach files — the two agents will discuss it simultaneously or one by one. You can pause, stop the debate and step in as the moderator.">Задайте тему выше или прикрепите файлы — двое агентов обсудят её одновременно либо по очереди. Можно поставить паузу, остановить спор и вмешаться как модератор.</p>
 
             <div class="empty-features">
               <div class="mini-feature">
-                <span class="mini-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.14.37.4.7.75.95.3.2.66.31 1.02.31H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.74Z"/></svg>
-                </span>
+                <span class="mini-index" aria-hidden="true">01</span>
                 <div><strong data-en="OpenCode agents">Агенты OpenCode</strong><span data-en="Plan, Build, General, Explore — with their own tools and permissions.">Plan, Build, General, Explore — со своими инструментами и правами.</span></div>
               </div>
               <div class="mini-feature">
-                <span class="mini-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M3 12h3M18 12h3M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="4"/></svg>
-                </span>
+                <span class="mini-index" aria-hidden="true">02</span>
                 <div><strong data-en="Different models">Разные модели</strong><span data-en="Each agent gets its own model: DeepSeek, GLM, Claude and more.">Каждому агенту — своя модель: DeepSeek, GLM, Claude и другие.</span></div>
               </div>
               <div class="mini-feature">
-                <span class="mini-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2Z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
-                </span>
+                <span class="mini-index" aria-hidden="true">03</span>
                 <div><strong data-en="Files and attachments">Файлы и вложения</strong><span data-en="Attach documents, code and images right into the dialogue.">Прикрепляйте документы, код и изображения прямо в диалог.</span></div>
               </div>
             </div>

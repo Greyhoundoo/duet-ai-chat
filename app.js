@@ -490,6 +490,7 @@
         el.topic.value = localizedTopic;
         state.settings.topic = localizedTopic;
       }
+      autoGrow(el.topic, 220);
     }
 
     for (const key of AGENT_KEYS) {
@@ -1819,7 +1820,7 @@
     removePermissionBox(msg, perm.id);
     const box = h('div', 'permission-box');
     box.dataset.requestId = perm.id;
-    box.appendChild(h('div', 'permission-title', L('🔐 Агент просит разрешение', '🔐 Agent requests permission')));
+    box.appendChild(h('div', 'permission-title', L('Агент просит разрешение', 'Agent requests permission')));
 
     const desc = h('div', 'permission-desc');
     const resources = Array.isArray(perm.resources) ? perm.resources.join(', ') : String(perm.resources || '');
@@ -3066,7 +3067,7 @@
       } else {
         let body = msg.text || '';
         if (msg.error) {
-          body = `${body ? body + '\n\n' : ''}${L('⚠️ Ошибка:', '⚠️ Error:')} ${msg.error}`;
+          body = `${body ? body + '\n\n' : ''}${L('Ошибка:', 'Error:')} ${msg.error}`;
         }
         if (!body) body = L('*(пустой ответ)*', '*(empty response)*');
         if (msg.aborted) body += ` ${L('*(остановлено)*', '*(stopped)*')}`;
@@ -3090,9 +3091,9 @@
   }
 
   // ===== Авторазмер поля ввода =====
-  function autoGrow(textarea) {
+  function autoGrow(textarea, maxHeight = 160) {
     textarea.style.height = 'auto';
-    textarea.style.height = `${Math.min(textarea.scrollHeight, 160)}px`;
+    textarea.style.height = `${Math.min(textarea.scrollHeight, maxHeight)}px`;
   }
 
   // ===== Обработчики настроек =====
@@ -3296,7 +3297,12 @@
 
     el.topic.addEventListener('input', () => {
       state.settings.topic = el.topic.value;
+      autoGrow(el.topic, 220);
       saveSettings();
+    });
+    window.addEventListener('resize', () => {
+      autoGrow(el.topic, 220);
+      autoGrow(el.humanInput);
     });
     el.rounds.addEventListener('change', () => {
       readScenarioInputs();
@@ -3321,6 +3327,7 @@
       if (state.status === 'running' || state.status === 'paused') return;
       el.topic.value = chip.dataset.topic;
       state.settings.topic = chip.dataset.topic;
+      autoGrow(el.topic, 220);
       saveSettings();
       el.topic.focus();
     });
@@ -3459,6 +3466,8 @@
     applyTheme(preferredTheme);
     applySettingsToInputs();
     applyLanguage(state.settings.lang || DEFAULT_LANG, { skipSave: true, beforeInit: true });
+    autoGrow(el.topic, 220);
+    autoGrow(el.humanInput);
     bindEvents();
     updateUI();
     refreshOpenCode({ firstRun: true });
