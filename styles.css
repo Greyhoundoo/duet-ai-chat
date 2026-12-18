@@ -384,6 +384,15 @@ code {
   cursor: not-allowed;
 }
 
+.lang-btn {
+  width: auto;
+  min-width: 40px;
+  padding: 0 10px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
 .only-narrow {
   display: none;
 }

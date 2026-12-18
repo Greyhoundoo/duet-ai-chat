@@ -37,7 +37,7 @@
           </svg>
         </span>
         <span class="brand-text">
-          <strong>Дуэт</strong>
+          <strong data-en="Duet">Дуэт</strong>
           <small>AI dialogue studio</small>
         </span>
       </div>
@@ -47,12 +47,13 @@
           <i aria-hidden="true"></i>
           <span id="statusText">Готов к диалогу</span>
         </span>
-        <button class="icon-btn" id="helpBtn" type="button" aria-label="Как пользоваться чатом" title="Как пользоваться">
+        <button class="icon-btn" id="helpBtn" type="button" aria-label="Как пользоваться чатом" data-en-aria="How to use the chat" title="Как пользоваться" data-en-title="How to use">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
         </button>
-        <button class="icon-btn only-narrow" id="settingsToggle" type="button" aria-label="Настройки агентов" aria-expanded="false" title="Настройки агентов">
+        <button class="icon-btn only-narrow" id="settingsToggle" type="button" aria-label="Настройки агентов" data-en-aria="Agent settings" aria-expanded="false" title="Настройки агентов" data-en-title="Agent settings">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.14.37.4.7.75.95.3.2.66.31 1.02.31H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.74Z"/></svg>
         </button>
+        <button class="icon-btn lang-btn" id="langToggle" type="button" aria-label="Switch to English" title="Switch to English">EN</button>
         <button class="icon-btn" id="themeToggle" type="button" aria-label="Переключить тему" title="Сменить тему">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
         </button>
@@ -60,14 +61,14 @@
     </header>
 
     <div class="workspace">
-      <aside class="sidebar" id="sidebar" aria-label="Настройки агентов">
+      <aside class="sidebar" id="sidebar" aria-label="Настройки агентов" data-en-aria="Agent settings">
         <div class="sidebar-head">
           <div>
-            <span class="eyebrow">Настройки</span>
-            <h2>Агенты</h2>
-            <p>Два собеседника: агенты OpenCode, демо-режим без сети или внешние API.</p>
+            <span class="eyebrow" data-en="Settings">Настройки</span>
+            <h2 data-en="Agents">Агенты</h2>
+            <p data-en="Two participants: OpenCode agents, an offline demo mode or external APIs.">Два собеседника: агенты OpenCode, демо-режим без сети или внешние API.</p>
           </div>
-          <button class="icon-btn sidebar-close" id="sidebarClose" type="button" aria-label="Закрыть настройки">
+          <button class="icon-btn sidebar-close" id="sidebarClose" type="button" aria-label="Закрыть настройки" data-en-aria="Close settings">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
           </button>
         </div>
@@ -78,7 +79,7 @@
             <strong id="ocStatusTitle">OpenCode: проверка…</strong>
             <span id="ocStatusDetail">Ищем запущенный локальный OpenCode</span>
           </div>
-          <button class="oc-retry" id="ocRetry" type="button" title="Проверить снова" aria-label="Проверить подключение к OpenCode">
+          <button class="oc-retry" id="ocRetry" type="button" title="Проверить снова" data-en-title="Check again" aria-label="Проверить подключение к OpenCode" data-en-aria="Check OpenCode connection">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
           </button>
         </div>
@@ -87,27 +88,27 @@
         <section class="agent-card" data-agent="a" data-provider="demo">
           <div class="agent-head">
             <span class="avatar" data-avatar="a" aria-hidden="true">А</span>
-            <input class="agent-name" data-field="name" type="text" maxlength="28" value="Аналитик" aria-label="Имя агента A" autocomplete="off" spellcheck="false" />
-            <span class="agent-badge" data-badge="a">Агент A</span>
+            <input class="agent-name" data-field="name" type="text" maxlength="28" value="Аналитик" aria-label="Имя агента A" data-en-aria="Agent A name" autocomplete="off" spellcheck="false" />
+            <span class="agent-badge" data-badge="a" data-en="Agent A">Агент A</span>
           </div>
 
           <div class="grid-2">
             <label class="field provider-field">
-              <span>Провайдер</span>
-              <select data-field="provider" aria-label="Провайдер агента A">
-                <option value="demo">Демо-режим</option>
-                <option value="opencode">OpenCode (локально)</option>
+              <span data-en="Provider">Провайдер</span>
+              <select data-field="provider" aria-label="Провайдер агента A" data-en-aria="Agent A provider">
+                <option value="demo" data-en="Demo mode">Демо-режим</option>
+                <option value="opencode" data-en="OpenCode (local)">OpenCode (локально)</option>
                 <option value="openai">OpenAI</option>
                 <option value="openrouter">OpenRouter</option>
                 <option value="groq">Groq</option>
                 <option value="deepseek">DeepSeek</option>
                 <option value="mistral">Mistral</option>
-                <option value="ollama">Ollama (локально)</option>
-                <option value="custom">Другой (OpenAI-совместимый)</option>
+                <option value="ollama" data-en="Ollama (local)">Ollama (локально)</option>
+                <option value="custom" data-en="Other (OpenAI-compatible)">Другой (OpenAI-совместимый)</option>
               </select>
             </label>
             <label class="field model-field">
-              <span>Модель</span>
+              <span data-en="Model">Модель</span>
               <input data-field="model" type="text" value="demo" placeholder="gpt-4o-mini" autocomplete="off" spellcheck="false" />
             </label>
           </div>
@@ -118,10 +119,10 @@
               <input data-field="baseUrl" type="text" value="" placeholder="https://api.example.com/v1" autocomplete="off" spellcheck="false" />
             </label>
             <label class="field">
-              <span>API-ключ</span>
+              <span data-en="API key">API-ключ</span>
               <span class="key-wrap">
                 <input data-field="apiKey" type="password" value="" placeholder="sk-..." autocomplete="off" spellcheck="false" />
-                <button class="key-toggle" type="button" data-key-toggle="a" aria-label="Показать ключ" title="Показать ключ">
+                <button class="key-toggle" type="button" data-key-toggle="a" aria-label="Показать ключ" data-en-aria="Show key" title="Показать ключ" data-en-title="Show key">
                   <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
                 </button>
               </span>
@@ -130,27 +131,27 @@
 
           <div class="oc-only">
             <label class="field">
-              <span>Агент OpenCode</span>
-              <select data-field="ocAgent" aria-label="Агент OpenCode для агента A"></select>
+              <span data-en="OpenCode agent">Агент OpenCode</span>
+              <select data-field="ocAgent" aria-label="Агент OpenCode для агента A" data-en-aria="OpenCode agent for agent A"></select>
             </label>
             <p class="oc-desc" data-oc-desc="a"></p>
             <label class="field">
-              <span>Модель для диалога</span>
-              <select data-field="ocModel" aria-label="Модель OpenCode для агента A"></select>
+              <span data-en="Dialogue model">Модель для диалога</span>
+              <select data-field="ocModel" aria-label="Модель OpenCode для агента A" data-en-aria="OpenCode model for agent A"></select>
             </label>
             <label class="field">
-              <span>Рабочая папка (необязательно)</span>
-              <input data-field="ocDirectory" type="text" value="" placeholder="По умолчанию — папка OpenCode" autocomplete="off" spellcheck="false" />
+              <span data-en="Working folder (optional)">Рабочая папка (необязательно)</span>
+              <input data-field="ocDirectory" type="text" value="" placeholder="По умолчанию — папка OpenCode" data-en-placeholder="Default — OpenCode folder" autocomplete="off" spellcheck="false" />
             </label>
           </div>
 
           <label class="field prompt-field">
-            <span>Системный промпт / роль</span>
+            <span data-en="System prompt / role">Системный промпт / роль</span>
             <textarea data-field="systemPrompt" rows="3">Ты — аналитик: раскладываешь идеи на структуру, аргументы и критерии. Говоришь по делу, дружелюбно и конкретно.</textarea>
           </label>
 
           <label class="field range-field">
-            <span>Температура <output data-temp-out="a">0.8</output></span>
+            <span><span data-en="Temperature">Температура</span> <output data-temp-out="a">0.8</output></span>
             <input data-field="temperature" type="range" min="0" max="1.5" step="0.1" value="0.8" />
           </label>
         </section>
@@ -159,27 +160,27 @@
         <section class="agent-card" data-agent="b" data-provider="demo">
           <div class="agent-head">
             <span class="avatar" data-avatar="b" aria-hidden="true">К</span>
-            <input class="agent-name" data-field="name" type="text" maxlength="28" value="Критик" aria-label="Имя агента B" autocomplete="off" spellcheck="false" />
-            <span class="agent-badge" data-badge="b">Агент B</span>
+            <input class="agent-name" data-field="name" type="text" maxlength="28" value="Критик" aria-label="Имя агента B" data-en-aria="Agent B name" autocomplete="off" spellcheck="false" />
+            <span class="agent-badge" data-badge="b" data-en="Agent B">Агент B</span>
           </div>
 
           <div class="grid-2">
             <label class="field provider-field">
-              <span>Провайдер</span>
-              <select data-field="provider" aria-label="Провайдер агента B">
-                <option value="demo">Демо-режим</option>
-                <option value="opencode">OpenCode (локально)</option>
+              <span data-en="Provider">Провайдер</span>
+              <select data-field="provider" aria-label="Провайдер агента B" data-en-aria="Agent B provider">
+                <option value="demo" data-en="Demo mode">Демо-режим</option>
+                <option value="opencode" data-en="OpenCode (local)">OpenCode (локально)</option>
                 <option value="openai">OpenAI</option>
                 <option value="openrouter">OpenRouter</option>
                 <option value="groq">Groq</option>
                 <option value="deepseek">DeepSeek</option>
                 <option value="mistral">Mistral</option>
-                <option value="ollama">Ollama (локально)</option>
-                <option value="custom">Другой (OpenAI-совместимый)</option>
+                <option value="ollama" data-en="Ollama (local)">Ollama (локально)</option>
+                <option value="custom" data-en="Other (OpenAI-compatible)">Другой (OpenAI-совместимый)</option>
               </select>
             </label>
             <label class="field model-field">
-              <span>Модель</span>
+              <span data-en="Model">Модель</span>
               <input data-field="model" type="text" value="demo" placeholder="gpt-4o-mini" autocomplete="off" spellcheck="false" />
             </label>
           </div>
@@ -190,10 +191,10 @@
               <input data-field="baseUrl" type="text" value="" placeholder="https://api.example.com/v1" autocomplete="off" spellcheck="false" />
             </label>
             <label class="field">
-              <span>API-ключ</span>
+              <span data-en="API key">API-ключ</span>
               <span class="key-wrap">
                 <input data-field="apiKey" type="password" value="" placeholder="sk-..." autocomplete="off" spellcheck="false" />
-                <button class="key-toggle" type="button" data-key-toggle="b" aria-label="Показать ключ" title="Показать ключ">
+                <button class="key-toggle" type="button" data-key-toggle="b" aria-label="Показать ключ" data-en-aria="Show key" title="Показать ключ" data-en-title="Show key">
                   <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
                 </button>
               </span>
@@ -202,27 +203,27 @@
 
           <div class="oc-only">
             <label class="field">
-              <span>Агент OpenCode</span>
-              <select data-field="ocAgent" aria-label="Агент OpenCode для агента B"></select>
+              <span data-en="OpenCode agent">Агент OpenCode</span>
+              <select data-field="ocAgent" aria-label="Агент OpenCode для агента B" data-en-aria="OpenCode agent for agent B"></select>
             </label>
             <p class="oc-desc" data-oc-desc="b"></p>
             <label class="field">
-              <span>Модель для диалога</span>
-              <select data-field="ocModel" aria-label="Модель OpenCode для агента B"></select>
+              <span data-en="Dialogue model">Модель для диалога</span>
+              <select data-field="ocModel" aria-label="Модель OpenCode для агента B" data-en-aria="OpenCode model for agent B"></select>
             </label>
             <label class="field">
-              <span>Рабочая папка (необязательно)</span>
-              <input data-field="ocDirectory" type="text" value="" placeholder="По умолчанию — папка OpenCode" autocomplete="off" spellcheck="false" />
+              <span data-en="Working folder (optional)">Рабочая папка (необязательно)</span>
+              <input data-field="ocDirectory" type="text" value="" placeholder="По умолчанию — папка OpenCode" data-en-placeholder="Default — OpenCode folder" autocomplete="off" spellcheck="false" />
             </label>
           </div>
 
           <label class="field prompt-field">
-            <span>Системный промпт / роль</span>
+            <span data-en="System prompt / role">Системный промпт / роль</span>
             <textarea data-field="systemPrompt" rows="3">Ты — критик: ищешь слабые места, риски и скрытые допущения. Споришь аргументированно, без грубости, и предлагаешь, как улучшить идею.</textarea>
           </label>
 
           <label class="field range-field">
-            <span>Температура <output data-temp-out="b">0.9</output></span>
+            <span><span data-en="Temperature">Температура</span> <output data-temp-out="b">0.9</output></span>
             <input data-field="temperature" type="range" min="0" max="1.5" step="0.1" value="0.9" />
           </label>
         </section>
@@ -230,11 +231,13 @@
         <div class="sidebar-notes">
           <p class="sidebar-note">
             <span class="note-bullet" aria-hidden="true"></span>
-            <span>Агенты OpenCode работают в запущенном у вас OpenCode — со своими моделью, промптом, инструментами и правами. Запросы на разрешение появятся прямо в чате.</span>
+            <span data-lang-block="ru">Агенты OpenCode работают в запущенном у вас OpenCode — со своими моделью, промптом, инструментами и правами. Запросы на разрешение появятся прямо в чате.</span>
+            <span data-lang-block="en" hidden>OpenCode agents run inside your local OpenCode — with their own model, prompt, tools and permissions. Permission requests appear right in the chat.</span>
           </p>
           <p class="sidebar-note">
             <span class="note-bullet" aria-hidden="true"></span>
-            <span>Настройки и ключи внешних API хранятся только в вашем браузере. Запросы к внешним API идут напрямую из браузера, поэтому провайдер должен разрешать CORS; для Ollama может понадобиться <code>OLLAMA_ORIGINS=*</code>.</span>
+            <span data-lang-block="ru">Настройки и ключи внешних API хранятся только в вашем браузере. Запросы к внешним API идут напрямую из браузера, поэтому провайдер должен разрешать CORS; для Ollama может понадобиться <code>OLLAMA_ORIGINS=*</code>.</span>
+            <span data-lang-block="en" hidden>Settings and external API keys are stored only in your browser. Requests to external APIs go directly from the browser, so the provider must allow CORS; for Ollama you may need <code>OLLAMA_ORIGINS=*</code>.</span>
           </p>
         </div>
       </aside>
@@ -242,34 +245,34 @@
       <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
       <main class="chat-area" id="chatArea">
-        <section class="scenario" aria-label="Сценарий диалога">
+        <section class="scenario" aria-label="Сценарий диалога" data-en-aria="Dialogue scenario">
           <div class="topic-head">
-            <label class="scenario-label" for="topic"><span class="label-dot" aria-hidden="true"></span>Тема диалога</label>
-            <button type="button" class="topic-attach" id="topicAttachBtn" title="Прикрепить файлы к теме">
+            <label class="scenario-label" for="topic"><span class="label-dot" aria-hidden="true"></span><span data-en="Topic">Тема диалога</span></label>
+            <button type="button" class="topic-attach" id="topicAttachBtn" title="Прикрепить файлы к теме" data-en-title="Attach files to the topic">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-              <span>Файлы к теме</span>
+              <span data-en="Files for topic">Файлы к теме</span>
             </button>
             <input type="file" id="topicFileInput" hidden multiple />
           </div>
-          <textarea id="topic" rows="2" placeholder="Например: заменит ли ИИ junior-разработчиков в ближайшие пять лет?">Стоит ли небольшим командам переходить на четырёхдневную рабочую неделю? Взвесьте плюсы и риски.</textarea>
+          <textarea id="topic" rows="2" placeholder="Например: заменит ли ИИ junior-разработчиков в ближайшие пять лет?" data-en-placeholder="For example: will AI replace junior developers in the next five years?">Стоит ли небольшим командам переходить на четырёхдневную рабочую неделю? Взвесьте плюсы и риски.</textarea>
           <div class="attachment-tray" id="topicFiles" hidden></div>
 
           <div class="scenario-row">
-            <div class="segmented" id="modeGroup" role="radiogroup" aria-label="Режим ответов агентов">
+            <div class="segmented" id="modeGroup" role="radiogroup" aria-label="Режим ответов агентов" data-en-aria="Agent reply mode">
               <button type="button" class="seg-btn" data-mode="parallel" role="radio" aria-checked="true">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                <span>Одновременно</span>
+                <span data-en="Simultaneous">Одновременно</span>
               </button>
               <button type="button" class="seg-btn" data-mode="sequential" role="radio" aria-checked="false">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-                <span>По очереди</span>
+                <span data-en="Sequential">По очереди</span>
               </button>
             </div>
 
-            <label class="num-field"><span>Раунды</span>
+            <label class="num-field"><span data-en="Rounds">Раунды</span>
               <input id="rounds" type="number" min="1" max="30" step="1" value="3" />
             </label>
-            <label class="num-field"><span>Пауза, с</span>
+            <label class="num-field"><span data-en="Delay, s">Пауза, с</span>
               <input id="delay" type="number" min="0" max="30" step="0.5" value="1" />
             </label>
 
@@ -277,17 +280,17 @@
               <button id="startBtn" class="btn btn-primary" type="button">Старт</button>
               <button id="pauseBtn" class="btn btn-ghost" type="button" hidden>Пауза</button>
               <button id="stopBtn" class="btn btn-ghost btn-danger" type="button" hidden>Стоп</button>
-              <button id="exportBtn" class="btn btn-icon" type="button" title="Скачать диалог в Markdown" aria-label="Скачать диалог в Markdown" disabled>
+              <button id="exportBtn" class="btn btn-icon" type="button" title="Скачать диалог в Markdown" data-en-title="Download dialogue as Markdown" aria-label="Скачать диалог в Markdown" data-en-aria="Download dialogue as Markdown" disabled>
                 <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
               </button>
-              <button id="clearBtn" class="btn btn-icon" type="button" title="Очистить диалог" aria-label="Очистить диалог" disabled>
+              <button id="clearBtn" class="btn btn-icon" type="button" title="Очистить диалог" data-en-title="Clear dialogue" aria-label="Очистить диалог" data-en-aria="Clear dialogue" disabled>
                 <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
               </button>
             </div>
           </div>
         </section>
 
-        <section class="feed" id="feed" aria-live="polite" aria-label="Лента диалога">
+        <section class="feed" id="feed" aria-live="polite" aria-label="Лента диалога" data-en-aria="Dialogue feed">
           <div class="empty-state" id="emptyState">
             <div class="empty-hero">
               <div class="empty-orbit" aria-hidden="true">
@@ -297,9 +300,9 @@
                 <span class="orb orb-b" data-empty-avatar="b">G</span>
                 <span class="orbit-spark"></span>
               </div>
-              <p class="eyebrow">Локальный OpenCode · две модели · один модератор</p>
-              <h2>Два разума.<br /><span class="grad-text">Один диалог.</span></h2>
-              <p class="empty-lead">Задайте тему или прикрепите файлы — агенты обсудят её одновременно либо по очереди. Вы можете ставить паузу, останавливать спор и вмешиваться как модератор.</p>
+              <p class="eyebrow" data-en="Local OpenCode · two models · one moderator">Локальный OpenCode · две модели · один модератор</p>
+              <h2><span data-en="Two minds.">Два разума.</span><br /><span class="grad-text" data-en="One dialogue.">Один диалог.</span></h2>
+              <p class="empty-lead" data-en="Set a topic or attach files — the agents will discuss it simultaneously or one by one. You can pause, stop the debate and step in as the moderator.">Задайте тему или прикрепите файлы — агенты обсудят её одновременно либо по очереди. Вы можете ставить паузу, останавливать спор и вмешиваться как модератор.</p>
             </div>
 
             <div class="empty-features">
@@ -307,28 +310,28 @@
                 <span class="mini-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.14.37.4.7.75.95.3.2.66.31 1.02.31H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.74Z"/></svg>
                 </span>
-                <div><strong>Агенты OpenCode</strong><span>Plan, Build, General, Explore — со своими инструментами и правами.</span></div>
+                <div><strong data-en="OpenCode agents">Агенты OpenCode</strong><span data-en="Plan, Build, General, Explore — with their own tools and permissions.">Plan, Build, General, Explore — со своими инструментами и правами.</span></div>
               </div>
               <div class="mini-feature">
                 <span class="mini-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M3 12h3M18 12h3M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="4"/></svg>
                 </span>
-                <div><strong>Разные модели</strong><span>Каждому агенту — своя модель: DeepSeek, GLM, Claude и другие.</span></div>
+                <div><strong data-en="Different models">Разные модели</strong><span data-en="Each agent gets its own model: DeepSeek, GLM, Claude and more.">Каждому агенту — своя модель: DeepSeek, GLM, Claude и другие.</span></div>
               </div>
               <div class="mini-feature">
                 <span class="mini-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2Z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
                 </span>
-                <div><strong>Файлы и вложения</strong><span>Прикрепляйте документы, код и изображения прямо в диалог.</span></div>
+                <div><strong data-en="Files and attachments">Файлы и вложения</strong><span data-en="Attach documents, code and images right into the dialogue.">Прикрепляйте документы, код и изображения прямо в диалог.</span></div>
               </div>
             </div>
 
             <div class="topic-suggest">
-              <span class="topic-suggest-label">С чего начать</span>
+              <span class="topic-suggest-label" data-en="Where to start">С чего начать</span>
               <div class="topic-chips">
-                <button type="button" class="chip" data-topic="Стоит ли небольшим командам переходить на четырёхдневную рабочую неделю? Взвесьте плюсы и риски.">Четырёхдневная рабочая неделя</button>
-                <button type="button" class="chip" data-topic="Заменит ли ИИ junior-разработчиков в ближайшие пять лет?">ИИ и junior-разработчики</button>
-                <button type="button" class="chip" data-topic="Города будущего: стоит ли полностью отказаться от личных автомобилей?">Города без личных авто</button>
+                <button type="button" class="chip" data-topic-ru="Стоит ли небольшим командам переходить на четырёхдневную рабочую неделю? Взвесьте плюсы и риски." data-topic-en="Should small teams move to a four-day work week? Weigh the pros and cons." data-en="Four-day work week">Четырёхдневная рабочая неделя</button>
+                <button type="button" class="chip" data-topic-ru="Заменит ли ИИ junior-разработчиков в ближайшие пять лет?" data-topic-en="Will AI replace junior developers in the next five years?" data-en="AI and junior developers">ИИ и junior-разработчики</button>
+                <button type="button" class="chip" data-topic-ru="Города будущего: стоит ли полностью отказаться от личных автомобилей?" data-topic-en="Cities of the future: should private cars be banned completely?" data-en="Cities without private cars">Города без личных авто</button>
               </div>
             </div>
           </div>
@@ -338,18 +341,19 @@
           <div class="composer-shell">
             <div class="attachment-tray composer-files" id="humanFiles" hidden></div>
             <form id="messageForm" class="composer-form">
-              <button type="button" class="composer-attach" id="attachBtn" title="Прикрепить файлы" aria-label="Прикрепить файлы">
+              <button type="button" class="composer-attach" id="attachBtn" title="Прикрепить файлы" data-en-title="Attach files" aria-label="Прикрепить файлы" data-en-aria="Attach files">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
               </button>
               <input type="file" id="humanFileInput" hidden multiple />
-              <textarea id="humanMessage" rows="1" placeholder="Вмешаться в диалог как модератор…" aria-label="Сообщение модератора"></textarea>
+              <textarea id="humanMessage" rows="1" placeholder="Вмешаться в диалог как модератор…" data-en-placeholder="Join the dialogue as the moderator…" aria-label="Сообщение модератора" data-en-aria="Moderator message"></textarea>
               <button class="btn btn-primary send-btn" type="submit" id="sendBtn">
-                <span>Отправить</span>
+                <span data-en="Send">Отправить</span>
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
               </button>
             </form>
             <div class="composer-foot">
-              <p class="composer-hint"><kbd>Enter</kbd> — отправить · <kbd>Shift</kbd> + <kbd>Enter</kbd> — новая строка · файлы можно перетащить в окно</p>
+              <p class="composer-hint" data-lang-block="ru"><kbd>Enter</kbd> — отправить · <kbd>Shift</kbd> + <kbd>Enter</kbd> — новая строка · файлы можно перетащить в окно</p>
+              <p class="composer-hint" data-lang-block="en" hidden><kbd>Enter</kbd> — send · <kbd>Shift</kbd> + <kbd>Enter</kbd> — new line · files can be dragged into the window</p>
             </div>
           </div>
         </footer>
@@ -359,8 +363,8 @@
             <span class="drop-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2Z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
             </span>
-            <strong>Отпустите файлы</strong>
-            <span>Они прикрепятся к следующему сообщению модератора</span>
+            <strong data-en="Drop the files">Отпустите файлы</strong>
+            <span data-en="They will be attached to the next moderator message">Они прикрепятся к следующему сообщению модератора</span>
           </div>
         </div>
       </main>
@@ -372,15 +376,15 @@
     <div class="help-modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
       <header class="help-head">
         <div>
-          <span class="eyebrow">Шпаргалка</span>
-          <h2 id="helpTitle">Как пользоваться «Дуэтом»</h2>
+          <span class="eyebrow" data-en="Cheat sheet">Шпаргалка</span>
+          <h2 id="helpTitle" data-en="How to use Duet">Как пользоваться «Дуэтом»</h2>
         </div>
-        <button class="icon-btn" id="helpClose" type="button" aria-label="Закрыть инструкцию" title="Закрыть">
+        <button class="icon-btn" id="helpClose" type="button" aria-label="Закрыть инструкцию" data-en-aria="Close instructions" title="Закрыть" data-en-title="Close">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </header>
 
-      <div class="help-body">
+      <div class="help-body" data-lang-block="ru">
         <section class="help-section">
           <h3>Быстрый старт</h3>
           <ol class="help-steps">
@@ -462,6 +466,93 @@
             <li><kbd>Enter</kbd><span>отправить сообщение модератора</span></li>
             <li><kbd>Shift</kbd> + <kbd>Enter</kbd><span>новая строка в сообщении</span></li>
             <li><kbd>Esc</kbd><span>закрыть это окно или выдвинутую панель настроек</span></li>
+          </ul>
+        </section>
+      </div>
+
+      <!-- English instructions -->
+      <div class="help-body" data-lang-block="en" hidden>
+        <section class="help-section">
+          <h3>Quick start</h3>
+          <ol class="help-steps">
+            <li><strong>Start the OpenCode app.</strong> The chat uses its local service: agents, models, tools and permissions all come from there.</li>
+            <li><strong>Run <code>start-duet.bat</code> in the <code>duet-ai-chat</code> folder.</strong> It opens <code>http://127.0.0.1:8787/</code> and prints “Дуэт запущен” in the console. Keep the console window open while you use the chat; stop the bridge with <kbd>Ctrl</kbd> + <kbd>C</kbd> or by closing the window.</li>
+            <li><strong>Choose agents and models on the left.</strong> Each of the two participants can have its own OpenCode agent, model and working folder. You can also keep one agent in demo mode or connect an external API.</li>
+            <li><strong>Set a topic, optionally attach files and press “Start”.</strong> The agents will start discussing the topic; you can step in as the moderator at the bottom.</li>
+          </ol>
+        </section>
+
+        <section class="help-section">
+          <h3>Who is who in OpenCode</h3>
+          <div class="help-agents">
+            <article class="help-agent" data-accent="a">
+              <header><span class="agent-pill">Plan</span><span class="agent-role">planner</span></header>
+              <p>Analyst and strategist: studies the context, breaks the task into steps and proposes solutions <strong>without modifying files</strong>.</p>
+              <small>The best choice for discussions, comparing ideas and planning.</small>
+            </article>
+            <article class="help-agent" data-accent="b">
+              <header><span class="agent-pill">General</span><span class="agent-role">generalist</span></header>
+              <p>Multi-step agent for complex research and tasks. Knows how to use tools and get things done.</p>
+              <small>In OpenCode this is a subagent, but in the chat it gets its own separate session.</small>
+            </article>
+            <article class="help-agent" data-accent="a">
+              <header><span class="agent-pill">Explore</span><span class="agent-role">explorer</span></header>
+              <p>Fast search across files and code: finds the right places, reads them and answers with facts without changing anything.</p>
+              <small>Useful when the question is about the contents of your project.</small>
+            </article>
+            <article class="help-agent" data-accent="b">
+              <header><span class="agent-pill">Build</span><span class="agent-role">builder</span></header>
+              <p>Core OpenCode coding agent: writes code, edits files and runs commands within the configured permissions.</p>
+              <small>May be overkill for casual chats, but it is the most powerful for hands-on tasks.</small>
+            </article>
+          </div>
+          <p class="help-note">Your custom agents from <code>~/.config/opencode/agents</code> and <code>.opencode/agents</code> also appear in the list. Each agent runs in its own temporary OpenCode session “Duet · agent · topic”.</p>
+        </section>
+
+        <section class="help-section help-two-col">
+          <div class="help-card">
+            <h4>Models and cost</h4>
+            <p>The <strong>“Dialogue model”</strong> field lists the models of your OpenCode grouped by provider. Free models are marked “free”. “OpenCode default” means the agent’s model or the OpenCode default model.</p>
+            <p>The chat itself is free: OpenCode agent replies consume your regular OpenCode allowance (for example, a Go subscription). One reply is one model request; reasoning and tools may add steps. “Stop” interrupts the request and saves allowance.</p>
+          </div>
+          <div class="help-card">
+            <h4>Files and attachments</h4>
+            <p><strong>“Files for topic”</strong> is the paperclip next to the topic: attachments go to the agents with the first message. <strong>The paperclip in the input</strong> attaches files to a moderator message. You can also <strong>drag and drop</strong> files into the chat or paste an image from the clipboard.</p>
+            <p>Up to 6 files of 10 MB each (20 MB total). OpenCode receives them as attachments (text, code, PDF, images — depending on the model’s capabilities). For external APIs and demo mode, text files are added to the message as text.</p>
+          </div>
+        </section>
+
+        <section class="help-section">
+          <h3>Dialogue controls</h3>
+          <div class="help-controls">
+            <div><span class="ctrl-name"><kbd>Start</kbd></span><p>Start a new dialogue on the topic. If the feed already has messages, the button becomes “New dialogue” and clears the current one.</p></div>
+            <div><span class="ctrl-name"><kbd>Pause</kbd> / <kbd>Resume</kbd></span><p>Lets the current round finish and stops the following ones. “Resume” runs the remaining rounds.</p></div>
+            <div><span class="ctrl-name"><kbd>Stop</kbd></span><p>Immediately interrupts replies (including execution in OpenCode). Partial text is kept with a “stopped” note.</p></div>
+            <div><span class="ctrl-name"><kbd>Clear</kbd></span><p>Removes the feed and deletes temporary OpenCode sessions. <kbd>Download</kbd> exports the dialogue as Markdown.</p></div>
+            <div><span class="ctrl-name">Simultaneous / Sequential</span><p>In parallel mode both agents reply to the same history; in sequential mode the second sees the first one’s fresh reply.</p></div>
+            <div><span class="ctrl-name">Rounds and delay</span><p>Rounds is how many discussion cycles to run (each round has a reply from each agent). Delay is the pause between rounds in seconds.</p></div>
+          </div>
+        </section>
+
+        <section class="help-section help-two-col">
+          <div class="help-card">
+            <h4>Permissions and tools</h4>
+            <p>OpenCode agents act under their OpenCode rules. If an agent asks for permission (for example, to read a file or run a command), a card appears in its message with “Allow”, “Always” and “Deny” buttons.</p>
+            <p>Used tools are shown in the “Tools” block, model reasoning in “Model reasoning”. The agent’s working folder can be set in its card; by default the OpenCode folder is used.</p>
+          </div>
+          <div class="help-card">
+            <h4>Security and privacy</h4>
+            <p>The bridge runs only on your computer: <code>127.0.0.1:8787</code>, inaccessible from outside. The OpenCode password is stored in its service file and is never sent to the browser.</p>
+            <p>Settings and external API keys are stored in the browser’s <code>localStorage</code>. Temporary OpenCode sessions are deleted when you clear/start a new dialogue or close the tab.</p>
+          </div>
+        </section>
+
+        <section class="help-section">
+          <h3>Keyboard shortcuts</h3>
+          <ul class="help-keys">
+            <li><kbd>Enter</kbd><span>send the moderator message</span></li>
+            <li><kbd>Shift</kbd> + <kbd>Enter</kbd><span>new line in a message</span></li>
+            <li><kbd>Esc</kbd><span>close this window or the slide-out settings panel</span></li>
           </ul>
         </section>
       </div>

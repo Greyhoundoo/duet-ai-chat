@@ -17,24 +17,76 @@
   const MAX_TEXT_ATTACHMENT_CHARS = 30000;
   const MAX_TEXT_ATTACHMENT_TOTAL = 60000;
 
-  const OC_AGENT_RU = {
+  const BROWSER_LANG = ((typeof navigator !== 'undefined' && (navigator.language || navigator.userLanguage)) || 'ru')
+    .toLowerCase();
+  const DEFAULT_LANG = BROWSER_LANG.startsWith('ru') ? 'ru' : 'en';
+
+  function currentLang() {
+    return state && state.settings && state.settings.lang === 'en' ? 'en' : 'ru';
+  }
+
+  function L(ru, en) {
+    return currentLang() === 'en' ? en : ru;
+  }
+
+  const OC_AGENT_INFO = {
     build: {
-      role: 'сборщик',
-      description:
-        'Основной рабочий агент OpenCode: читает и изменяет файлы, запускает команды в рамках настроенных прав.'
+      ru: {
+        role: 'сборщик',
+        description:
+          'Основной рабочий агент OpenCode: читает и изменяет файлы, запускает команды в рамках настроенных прав.'
+      },
+      en: {
+        role: 'builder',
+        description: 'Core OpenCode coding agent: reads and edits files and runs commands within the configured permissions.'
+      }
     },
     plan: {
-      role: 'планировщик',
-      description:
-        'Изучает контекст и предлагает план, не изменяя файлы. Отлично подходит для дискуссий и анализа.'
+      ru: {
+        role: 'планировщик',
+        description:
+          'Изучает контекст и предлагает план, не изменяя файлы. Отлично подходит для дискуссий и анализа.'
+      },
+      en: {
+        role: 'planner',
+        description: 'Studies the context and proposes a plan without modifying files. Great for discussions and analysis.'
+      }
     },
     explore: {
-      role: 'исследователь',
-      description: 'Быстро ищет по файлам и коду, ничего не меняет и отвечает фактами.'
+      ru: {
+        role: 'исследователь',
+        description: 'Быстро ищет по файлам и коду, ничего не меняет и отвечает фактами.'
+      },
+      en: {
+        role: 'explorer',
+        description: 'Fast search across files and code; makes no changes and answers with facts.'
+      }
     },
     general: {
-      role: 'универсал',
-      description: 'Многошаговый агент для сложных задач и исследований; умеет пользоваться инструментами.'
+      ru: {
+        role: 'универсал',
+        description: 'Многошаговый агент для сложных задач и исследований; умеет пользоваться инструментами.'
+      },
+      en: {
+        role: 'generalist',
+        description: 'Multi-step agent for complex research and tasks; knows how to use tools.'
+      }
+    }
+  };
+
+  const AGENT_DEFAULT_NAMES = {
+    ru: { a: 'Аналитик', b: 'Критик' },
+    en: { a: 'Analyst', b: 'Critic' }
+  };
+
+  const AGENT_DEFAULT_PROMPTS = {
+    ru: {
+      a: 'Ты — аналитик: раскладываешь идеи на структуру, аргументы и критерии. Говоришь по делу, дружелюбно и конкретно.',
+      b: 'Ты — критик: ищешь слабые места, риски и скрытые допущения. Споришь аргументированно, без грубости, и предлагаешь, как улучшить идею.'
+    },
+    en: {
+      a: 'You are an analyst: you break ideas down into structure, arguments and criteria. You speak to the point, in a friendly and concrete way.',
+      b: 'You are a critic: you look for weak spots, risks and hidden assumptions. You argue with evidence, without being rude, and suggest how to improve the idea.'
     }
   };
 
@@ -57,8 +109,11 @@
     return SVG_ICONS[name] || '';
   }
 
-  const DEFAULT_TOPIC =
+  const DEFAULT_TOPIC_RU =
     'Стоит ли небольшим командам переходить на четырёхдневную рабочую неделю? Взвесьте плюсы и риски.';
+  const DEFAULT_TOPIC_EN =
+    'Should small teams move to a four-day work week? Weigh the pros and cons.';
+  const DEFAULT_TOPIC = DEFAULT_LANG === 'en' ? DEFAULT_TOPIC_EN : DEFAULT_TOPIC_RU;
 
   const PRESETS = {
     demo: { baseUrl: '', model: 'demo' },
@@ -74,28 +129,26 @@
 
   const DEFAULT_AGENTS = {
     a: {
-      name: 'Аналитик',
+      name: AGENT_DEFAULT_NAMES[DEFAULT_LANG].a,
       provider: 'demo',
       baseUrl: '',
       model: 'demo',
       apiKey: '',
       temperature: 0.8,
-      systemPrompt:
-        'Ты — аналитик: раскладываешь идеи на структуру, аргументы и критерии. Говоришь по делу, дружелюбно и конкретно.',
+      systemPrompt: AGENT_DEFAULT_PROMPTS[DEFAULT_LANG].a,
       ocAgent: 'plan',
       ocModel: '',
       ocModelProvider: '',
       ocDirectory: ''
     },
     b: {
-      name: 'Критик',
+      name: AGENT_DEFAULT_NAMES[DEFAULT_LANG].b,
       provider: 'demo',
       baseUrl: '',
       model: 'demo',
       apiKey: '',
       temperature: 0.9,
-      systemPrompt:
-        'Ты — критик: ищешь слабые места, риски и скрытые допущения. Споришь аргументированно, без грубости, и предлагаешь, как улучшить идею.',
+      systemPrompt: AGENT_DEFAULT_PROMPTS[DEFAULT_LANG].b,
       ocAgent: 'general',
       ocModel: '',
       ocModelProvider: '',
@@ -140,6 +193,83 @@
     'Модератор справедливо замечает: «{quote}». Добавлю, что именно на таких ограничениях чаще всего и ломаются красивые планы. Поэтому мой ответ — да, двигаемся, но маленькими шагами и с правом остановиться.'
   ];
 
+  // English demo-mode templates
+  const DEMO_EN = {
+    openingA: [
+      'Let us start with the topic “{topic}”. Three things matter here: value for people, the cost of implementation and clear success criteria. My thesis: the potential is real, but only with a pilot and honest metrics. {other}, where would you start testing?',
+      'The topic “{topic}” is interesting because it has both a quick and a long-term effect, and the two are easy to confuse. I suggest agreeing on the outcome first and arguing about methods later. {other}, which success criteria would you put first?',
+      'On “{topic}” my position is constructive: the idea deserves a pilot, not blind rollout. The key question is where a reasonable experiment ends and unnecessary workload begins. {other}, what is the main risk for you here?'
+    ],
+    openingB: [
+      'Let me look at “{topic}” with a skeptic’s eye. On paper everything looks neat, but in practice implementation details and human habits decide the outcome. My main question to {other}: how do we measure the effect and what counts as failure in advance?',
+      '“{topic}” sounds nice, but I would first ask: what problem are we actually solving, and could new ones appear? Optimism helps, yet without a plan B any pilot turns into a slogan. {other}, where is your point of no return?',
+      'Let me start with an objection on “{topic}”: there are no universal solutions, and the cost of mistakes usually lands on the busiest people. I support an experiment, but only with a limited scope and clear metrics. {other}, what would you measure first?'
+    ],
+    replyA: [
+      'Building on {other}’s point about “{quote}”, I agree with the direction, but suggest splitting the effect into quick and long-term: the first is tested within a month, the second within a quarter. Otherwise we may optimise the wrong thing.',
+      'I like what {other} noticed about “{quote}”. Let me add a practical step: fix the metric, the baseline and a stop rule for the pilot. Then a debate about taste becomes a testable experiment.',
+      '{other} rightly raises the question: “{quote}”. I would answer by starting with a small segment where the effect is most visible and comparing it with a control group. That is cheaper than rolling the change out to everyone at once.',
+      'I agree with the emphasis {other} puts on “{quote}”, but let us back it with numbers: without a baseline we cannot tell real progress from novelty. I suggest agreeing on three metrics and reviewing them every two weeks.'
+    ],
+    replyB: [
+      '{other} notes: “{quote}”. But the main thing is missing — the cost of a mistake. I suggest naming the pilot budget, the deadline and the exit condition right away. If the metrics do not grow in a month, we shut the experiment down honestly, without looking for someone to blame.',
+      '{other} suggests a sensible direction, but I would stress-test it. The idea about “{quote}” sounds convincing until scaling starts: costs appear that a pilot never shows. What will we do about them?',
+      'I will not argue with the thesis {other} voiced about “{quote}”, but I will point out the risk of goal substitution: it is easy to improve a convenient metric and miss that the main task got worse. We need a leading metric plus guardrail metrics, otherwise the picture will be one-sided.',
+      '{other} says: “{quote}”. It sounds logical, yet I would add a worst-case check. What if a key participant drops out or the workload doubles? A resilient solution matters more than average efficiency.'
+    ],
+    humanA: [
+      'Understood, moderator: “{quote}”. Let me answer to the point — this helps narrow the debate. I suggest treating this as a separate criterion and checking it at the next step. {other}, how do you see it?',
+      'A good point, moderator: “{quote}”. My answer: yes, this factor changes priorities, but it does not cancel the pilot. We just need to agree in advance what result we consider sufficient.'
+    ],
+    humanB: [
+      'Replying to the moderator: “{quote}”. This is exactly the case where optimism needs a reality check. Let us name a concrete deadline and the resources we are willing to spend, and stay within them.',
+      'The moderator rightly notes: “{quote}”. I would add that beautiful plans most often break on exactly such constraints. So my answer is yes, let us move — but in small steps and with the right to stop.'
+    ],
+    extrasA: [
+      'If reduced to one step: a short two-week pilot first, then a decision on scaling.',
+      'My bottom line: the experiment is justified, but only with metrics agreed in advance.',
+      'Practical takeaway: record the baseline, run the pilot and compare the result with a control group.'
+    ],
+    extrasB: [
+      'Bottom line: I support a pilot, but facts keep the right of veto.',
+      'Summary: test on a small scale first, argue about the big picture later.',
+      'My condition for support: a clear exit point and honest numbers before the start.'
+    ]
+  };
+
+  function demoTexts() {
+    if (currentLang() === 'en') {
+      return {
+        openingA: DEMO_EN.openingA,
+        openingB: DEMO_EN.openingB,
+        replyA: DEMO_EN.replyA,
+        replyB: DEMO_EN.replyB,
+        humanA: DEMO_EN.humanA,
+        humanB: DEMO_EN.humanB,
+        extrasA: DEMO_EN.extrasA,
+        extrasB: DEMO_EN.extrasB
+      };
+    }
+    return {
+      openingA: DEMO_OPENING_A,
+      openingB: DEMO_OPENING_B,
+      replyA: DEMO_REPLY_A,
+      replyB: DEMO_REPLY_B,
+      humanA: DEMO_HUMAN_A,
+      humanB: DEMO_HUMAN_B,
+      extrasA: [
+        'Если свести к одному шагу: сначала короткий пилот на две недели, потом решение о масштабе.',
+        'Итог по моей позиции: эксперимент оправдан, но только с заранее согласованными метриками.',
+        'Практический вывод: фиксируем базу, запускаем пилот и сверяем результат с контрольной группой.'
+      ],
+      extrasB: [
+        'Итог: я за пилот, но с правом вето у фактов.',
+        'Резюме: сначала проверяем на малом, потом спорим о большом.',
+        'Условие моей поддержки: понятная точка выхода и честные цифры до старта.'
+      ]
+    };
+  }
+
   // ===== Вспомогательные функции =====
   const $ = (selector, root = document) => root.querySelector(selector);
 
@@ -157,7 +287,8 @@
       rounds: 3,
       delay: 1,
       mode: 'parallel',
-      theme: ''
+      theme: '',
+      lang: DEFAULT_LANG
     };
   }
 
@@ -214,6 +345,7 @@
     }
     if (MODES.includes(saved.mode)) base.mode = saved.mode;
     if (saved.theme === 'dark' || saved.theme === 'light') base.theme = saved.theme;
+    if (saved.lang === 'en' || saved.lang === 'ru') base.lang = saved.lang;
     return base;
   }
 
@@ -224,6 +356,7 @@
     sidebarClose: $('#sidebarClose'),
     settingsToggle: $('#settingsToggle'),
     themeToggle: $('#themeToggle'),
+    langToggle: $('#langToggle'),
     statusPill: $('#statusPill'),
     statusText: $('#statusText'),
     topic: $('#topic'),
@@ -310,10 +443,110 @@
     const next = theme === 'light' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
     state.settings.theme = next;
-    const label = next === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему';
+    const label =
+      next === 'dark'
+        ? L('Включить светлую тему', 'Switch to light theme')
+        : L('Включить тёмную тему', 'Switch to dark theme');
     el.themeToggle.innerHTML = iconSvg(next === 'dark' ? 'sun' : 'moon');
     el.themeToggle.title = label;
     el.themeToggle.setAttribute('aria-label', label);
+  }
+
+  function applyLanguage(lang, options = {}) {
+    const next = lang === 'en' ? 'en' : 'ru';
+    const en = next === 'en';
+    state.settings.lang = next;
+    document.documentElement.lang = next;
+
+    document.querySelectorAll('[data-en]').forEach((node) => {
+      if (node.dataset.ruText === undefined) node.dataset.ruText = node.textContent;
+      node.textContent = en ? node.dataset.en : node.dataset.ruText;
+    });
+    document.querySelectorAll('[data-en-placeholder]').forEach((node) => {
+      if (node.dataset.ruPlaceholder === undefined) {
+        node.dataset.ruPlaceholder = node.getAttribute('placeholder') || '';
+      }
+      node.setAttribute('placeholder', en ? node.dataset.enPlaceholder : node.dataset.ruPlaceholder);
+    });
+    document.querySelectorAll('[data-en-title]').forEach((node) => {
+      if (node.dataset.ruTitle === undefined) node.dataset.ruTitle = node.getAttribute('title') || '';
+      node.setAttribute('title', en ? node.dataset.enTitle : node.dataset.ruTitle);
+    });
+    document.querySelectorAll('[data-en-aria]').forEach((node) => {
+      if (node.dataset.ruAria === undefined) node.dataset.ruAria = node.getAttribute('aria-label') || '';
+      node.setAttribute('aria-label', en ? node.dataset.enAria : node.dataset.ruAria);
+    });
+    document.querySelectorAll('[data-lang-block]').forEach((node) => {
+      node.hidden = node.dataset.langBlock !== next;
+    });
+    document.querySelectorAll('.chip[data-topic-ru]').forEach((chip) => {
+      chip.dataset.topic = en ? chip.dataset.topicEn || chip.dataset.topicRu : chip.dataset.topicRu;
+    });
+
+    if (el.topic) {
+      const currentTopic = el.topic.value;
+      if (currentTopic === DEFAULT_TOPIC_RU || currentTopic === DEFAULT_TOPIC_EN) {
+        const localizedTopic = en ? DEFAULT_TOPIC_EN : DEFAULT_TOPIC_RU;
+        el.topic.value = localizedTopic;
+        state.settings.topic = localizedTopic;
+      }
+    }
+
+    for (const key of AGENT_KEYS) {
+      const agent = state.settings.agents[key];
+      const card = cards[key];
+      if (!card) continue;
+      const nameInput = card.querySelector('[data-field="name"]');
+      const promptInput = card.querySelector('[data-field="systemPrompt"]');
+      const names = [AGENT_DEFAULT_NAMES.ru[key], AGENT_DEFAULT_NAMES.en[key]];
+      if (nameInput && names.includes(nameInput.value.trim())) {
+        const nextName = AGENT_DEFAULT_NAMES[next][key];
+        nameInput.value = nextName;
+        agent.name = nextName;
+      }
+      const prompts = [AGENT_DEFAULT_PROMPTS.ru[key], AGENT_DEFAULT_PROMPTS.en[key]];
+      if (promptInput && prompts.includes(promptInput.value.trim())) {
+        const nextPrompt = AGENT_DEFAULT_PROMPTS[next][key];
+        promptInput.value = nextPrompt;
+        agent.systemPrompt = nextPrompt;
+      }
+      updateAgentVisual(key);
+    }
+
+    if (el.langToggle) {
+      el.langToggle.textContent = en ? 'RU' : 'EN';
+      const langLabel = en ? 'Switch to Russian' : 'Switch to English';
+      el.langToggle.title = langLabel;
+      el.langToggle.setAttribute('aria-label', langLabel);
+    }
+
+    document.title = L('Дуэт — чат двух ИИ-агентов', 'Duet — two AI agents chat');
+    const metaDescription = document.querySelector('meta[name="description"]');
+    if (metaDescription) {
+      metaDescription.setAttribute(
+        'content',
+        L(
+          'Веб-чат, в котором два ИИ-агента одновременно обсуждают тему друг с другом под управлением модератора.',
+          'A web chat where two AI agents discuss a topic together under a human moderator.'
+        )
+      );
+    }
+
+    applyTheme(state.settings.theme || document.documentElement.dataset.theme || 'dark');
+
+    if (!options.beforeInit) {
+      populateOcSelects();
+      AGENT_KEYS.forEach((key) => {
+        syncProviderUI(key);
+        updateOcDescription(key);
+      });
+      setOcStatus(el.ocStatus.dataset.state || 'checking');
+      updateUI();
+      updateStatus();
+      renderAttachmentTray('topic');
+      renderAttachmentTray('human');
+    }
+    if (!options.skipSave) saveSettings();
   }
 
   function saveSettings() {
@@ -345,11 +578,11 @@
 
   function formatBytes(bytes) {
     const value = Number(bytes) || 0;
-    if (value < 1024) return `${value} Б`;
+    if (value < 1024) return `${value} ${L('Б', 'B')}`;
     if (value < 1024 * 1024) {
-      return `${(value / 1024).toFixed(value < 10240 ? 1 : 0)} КБ`;
+      return `${(value / 1024).toFixed(value < 10240 ? 1 : 0)} ${L('КБ', 'KB')}`;
     }
-    return `${(value / (1024 * 1024)).toFixed(1)} МБ`;
+    return `${(value / (1024 * 1024)).toFixed(1)} ${L('МБ', 'MB')}`;
   }
 
   function isTextLikeFile(file) {
@@ -366,14 +599,18 @@
       const reader = new FileReader();
       const ext = ((file.name || '').split('.').pop() || '').toLowerCase();
       const mime = file.type || MIME_BY_EXT[ext] || 'application/octet-stream';
-      reader.onerror = () => reject(new Error(`Не удалось прочитать файл «${file.name}»`));
+      reader.onerror = () =>
+        reject(new Error(L(`Не удалось прочитать файл «${file.name}»`, `Could not read file “${file.name}”`)));
       reader.onload = async () => {
         let textContent = '';
         if (isTextLikeFile(file)) {
           try {
             let text = await file.text();
             if (text.length > MAX_TEXT_ATTACHMENT_CHARS) {
-              text = `${text.slice(0, MAX_TEXT_ATTACHMENT_CHARS)}\n… [файл обрезан: показаны первые ${MAX_TEXT_ATTACHMENT_CHARS} символов]`;
+              text = `${text.slice(0, MAX_TEXT_ATTACHMENT_CHARS)}\n… ${L(
+                `[файл обрезан: показаны первые ${MAX_TEXT_ATTACHMENT_CHARS} символов]`,
+                `[file truncated: showing the first ${MAX_TEXT_ATTACHMENT_CHARS} characters]`
+              )}`;
             }
             textContent = text;
           } catch (_) {
@@ -382,7 +619,7 @@
         }
         resolve({
           id: `att_${++attachmentSeq}`,
-          name: file.name || 'файл',
+          name: file.name || L('файл', 'file'),
           mime,
           size: file.size || 0,
           dataUrl: String(reader.result || ''),
@@ -421,8 +658,8 @@
       remove.type = 'button';
       remove.className = 'file-remove';
       remove.dataset.id = att.id;
-      remove.title = 'Убрать файл';
-      remove.setAttribute('aria-label', `Убрать файл ${att.name}`);
+      remove.title = L('Убрать файл', 'Remove file');
+      remove.setAttribute('aria-label', L(`Убрать файл ${att.name}`, `Remove file ${att.name}`));
       remove.innerHTML = iconSvg('close');
       chip.appendChild(remove);
       container.appendChild(chip);
@@ -433,23 +670,44 @@
     const list = Array.from(files || []);
     if (!list.length) return;
     if (state.status === 'running') {
-      showToast('Дождитесь ответа агентов или нажмите «Стоп», чтобы прикрепить файлы.', 'error');
+      showToast(
+        L(
+          'Дождитесь ответа агентов или нажмите «Стоп», чтобы прикрепить файлы.',
+          'Wait for the agents to finish or press “Stop” before attaching files.'
+        ),
+        'error'
+      );
       return;
     }
     const queue = target === 'topic' ? topicQueue : humanQueue;
     let changed = false;
     for (const file of list) {
       if (queue.length >= MAX_FILES_PER_MESSAGE) {
-        showToast(`Можно прикрепить не больше ${MAX_FILES_PER_MESSAGE} файлов к одному сообщению.`, 'error');
+        showToast(
+          L(
+            `Можно прикрепить не больше ${MAX_FILES_PER_MESSAGE} файлов к одному сообщению.`,
+            `You can attach at most ${MAX_FILES_PER_MESSAGE} files to one message.`
+          ),
+          'error'
+        );
         break;
       }
       if ((file.size || 0) > MAX_FILE_SIZE) {
-        showToast(`Файл «${file.name}» больше 10 МБ и не добавлен.`, 'error');
+        showToast(
+          L(`Файл «${file.name}» больше 10 МБ и не добавлен.`, `File “${file.name}” is larger than 10 MB and was not added.`),
+          'error'
+        );
         continue;
       }
       const total = queue.reduce((sum, item) => sum + item.size, 0) + (file.size || 0);
       if (total > TOTAL_ATTACHMENT_LIMIT) {
-        showToast('Суммарный размер вложений не должен превышать 20 МБ.', 'error');
+        showToast(
+          L(
+            'Суммарный размер вложений не должен превышать 20 МБ.',
+            'The total size of attachments must not exceed 20 MB.'
+          ),
+          'error'
+        );
         break;
       }
       try {
@@ -514,13 +772,13 @@
       const contentType = response.headers.get('content-type') || '';
       // Чужой статический сервер на том же адресе отвечает HTML-страницей 404.
       if (response.status === 404 && !contentType.includes('application/json')) {
-        lastError = new Error(`Мост OpenCode не найден по адресу ${base}`);
+        lastError = new Error(L(`Мост OpenCode не найден по адресу ${base}`, `OpenCode bridge not found at ${base}`));
         continue;
       }
       bridgeBase = base;
       return response;
     }
-    const failure = new Error('Мост OpenCode недоступен');
+    const failure = new Error(L('Мост OpenCode недоступен', 'OpenCode bridge is unavailable'));
     failure.bridgeOffline = true;
     failure.cause = lastError;
     throw failure;
@@ -537,7 +795,12 @@
       });
     } catch (error) {
       if (error && error.bridgeOffline) {
-        throw new Error('Локальный мост OpenCode недоступен. Запустите start-duet.bat из папки duet-ai-chat.');
+        throw new Error(
+          L(
+            'Локальный мост OpenCode недоступен. Запустите start-duet.bat из папки duet-ai-chat.',
+            'The local OpenCode bridge is unavailable. Run start-duet.bat from the duet-ai-chat folder.'
+          )
+        );
       }
       throw error;
     }
@@ -548,7 +811,9 @@
       data = null;
     }
     if (!response.ok) {
-      throw new Error((data && data.error) || `Мост OpenCode ответил ошибкой ${response.status}`);
+      throw new Error(
+        (data && data.error) || L(`Мост OpenCode ответил ошибкой ${response.status}`, `OpenCode bridge returned error ${response.status}`)
+      );
     }
     return data || {};
   }
@@ -573,17 +838,18 @@
 
   function ocAgentName(id) {
     const info = ocAgentInfo(id);
-    return info ? info.name : id || 'агент';
+    return info ? info.name : id || L('агент', 'agent');
   }
 
   function ocAgentRu(id) {
-    return OC_AGENT_RU[id] || null;
+    const info = OC_AGENT_INFO[id];
+    return info ? info[currentLang()] || null : null;
   }
 
   function ocModeLabel(mode) {
-    if (mode === 'subagent') return 'субагент';
-    if (mode === 'all') return 'универсальный';
-    return 'основной';
+    if (mode === 'subagent') return L('субагент', 'subagent');
+    if (mode === 'all') return L('универсальный', 'universal');
+    return L('основной', 'primary');
   }
 
   function ocModeOrder(mode) {
@@ -601,8 +867,8 @@
 
   function ocProviderLabel(providerID) {
     if (providerID === 'opencode-go') return 'OpenCode Go';
-    if (providerID === 'opencode') return 'OpenCode (общие модели)';
-    return providerID || 'Другое';
+    if (providerID === 'opencode') return L('OpenCode (общие модели)', 'OpenCode (shared models)');
+    return providerID || L('Другое', 'Other');
   }
 
   function ocProviderRank(providerID) {
@@ -666,8 +932,10 @@
     const defaultOption = document.createElement('option');
     defaultOption.value = '';
     const defaultId = oc.defaultModel && (oc.defaultModel.id || oc.defaultModel.name);
-    defaultOption.textContent = 'По умолчанию OpenCode';
-    if (defaultId) defaultOption.title = `Модель по умолчанию: ${defaultId}`;
+    defaultOption.textContent = L('По умолчанию OpenCode', 'OpenCode default');
+    if (defaultId) {
+      defaultOption.title = L(`Модель по умолчанию: ${defaultId}`, `Default model: ${defaultId}`);
+    }
     select.appendChild(defaultOption);
 
     if (oc.available) {
@@ -686,7 +954,7 @@
         for (const model of groups.get(providerID)) {
           const option = document.createElement('option');
           option.value = ocModelKey(providerID, model.id);
-          option.textContent = `${model.name}${model.free ? ' · бесплатно' : ''}`;
+          option.textContent = `${model.name}${model.free ? L(' · бесплатно', ' · free') : ''}`;
           option.title = `${providerID} / ${model.id}`;
           group.appendChild(option);
         }
@@ -719,7 +987,10 @@
       return;
     }
     if (!state.opencode.available) {
-      descEl.textContent = 'OpenCode недоступен: запустите start-duet.bat и нажмите ↻.';
+      descEl.textContent = L(
+        'OpenCode недоступен: запустите start-duet.bat и нажмите ↻.',
+        'OpenCode is unavailable: run start-duet.bat and press ↻.'
+      );
       return;
     }
     const info = ocAgentInfo(agent.ocAgent);
@@ -735,24 +1006,35 @@
   function setOcStatus(kind) {
     el.ocStatus.dataset.state = kind;
     if (kind === 'checking') {
-      el.ocStatusTitle.textContent = 'OpenCode: проверка…';
-      el.ocStatusDetail.textContent = 'Ищем запущенный локальный OpenCode';
+      el.ocStatusTitle.textContent = L('OpenCode: проверка…', 'OpenCode: checking…');
+      el.ocStatusDetail.textContent = L(
+        'Ищем запущенный локальный OpenCode',
+        'Looking for a running local OpenCode'
+      );
       return;
     }
     if (kind === 'ok') {
       const oc = state.opencode;
       const modelId = oc.defaultModel && (oc.defaultModel.id || oc.defaultModel.name);
-      el.ocStatusTitle.textContent = `OpenCode на связи${oc.version ? ' · v' + oc.version : ''}`;
-      el.ocStatusDetail.textContent = `Агентов: ${oc.agents.length}${modelId ? ' · модель по умолчанию: ' + modelId : ''}`;
+      el.ocStatusTitle.textContent = `${L('OpenCode на связи', 'OpenCode connected')}${oc.version ? ' · v' + oc.version : ''}`;
+      el.ocStatusDetail.textContent = `${L('Агентов: ', 'Agents: ')}${oc.agents.length}${
+        modelId ? L(' · модель по умолчанию: ', ' · default model: ') + modelId : ''
+      }`;
       return;
     }
     if (kind === 'unavailable') {
-      el.ocStatusTitle.textContent = 'OpenCode не найден';
-      el.ocStatusDetail.textContent = 'Запустите приложение OpenCode и нажмите ↻';
+      el.ocStatusTitle.textContent = L('OpenCode не найден', 'OpenCode not found');
+      el.ocStatusDetail.textContent = L(
+        'Запустите приложение OpenCode и нажмите ↻',
+        'Start the OpenCode app and press ↻'
+      );
       return;
     }
-    el.ocStatusTitle.textContent = 'Мост OpenCode не запущен';
-    el.ocStatusDetail.textContent = 'Запустите start-duet.bat в папке duet-ai-chat и нажмите ↻';
+    el.ocStatusTitle.textContent = L('Мост OpenCode не запущен', 'OpenCode bridge is not running');
+    el.ocStatusDetail.textContent = L(
+      'Запустите start-duet.bat в папке duet-ai-chat и нажмите ↻',
+      'Run start-duet.bat from the duet-ai-chat folder and press ↻'
+    );
   }
 
   function populateOcSelects() {
@@ -767,7 +1049,7 @@
       if (!oc.available) {
         const option = document.createElement('option');
         option.value = '';
-        option.textContent = 'OpenCode недоступен';
+        option.textContent = L('OpenCode недоступен', 'OpenCode unavailable');
         select.appendChild(option);
         select.value = '';
       } else {
@@ -779,7 +1061,7 @@
           const ru = ocAgentRu(info.id);
           option.value = info.id;
           option.textContent = `${info.name} · ${ru ? ru.role : ocModeLabel(info.mode)}`;
-          option.title = `${info.description || ''}\nРежим в OpenCode: ${ocModeLabel(info.mode)}`.trim();
+          option.title = `${info.description || ''}\n${L('Режим в OpenCode: ', 'OpenCode mode: ')}${ocModeLabel(info.mode)}`.trim();
           select.appendChild(option);
         }
         let exists = sorted.find((info) => info.id === agent.ocAgent);
@@ -809,11 +1091,13 @@
   function atDemoDefaults() {
     const a = state.settings.agents.a;
     const b = state.settings.agents.b;
+    const aName = (a.name || '').trim();
+    const bName = (b.name || '').trim();
     return (
       a.provider === 'demo' &&
       b.provider === 'demo' &&
-      (a.name || '').trim() === 'Аналитик' &&
-      (b.name || '').trim() === 'Критик'
+      [AGENT_DEFAULT_NAMES.ru.a, AGENT_DEFAULT_NAMES.en.a].includes(aName) &&
+      [AGENT_DEFAULT_NAMES.ru.b, AGENT_DEFAULT_NAMES.en.b].includes(bName)
     );
   }
 
@@ -848,12 +1132,12 @@
         data = null;
       }
       if (!response.ok || !data) {
-        const failure = new Error('Мост OpenCode вернул некорректный ответ');
+        const failure = new Error(L('Мост OpenCode вернул некорректный ответ', 'OpenCode bridge returned an invalid response'));
         failure.bridgeBad = true;
         throw failure;
       }
       if (!data.available) {
-        const failure = new Error(data.error || 'OpenCode недоступен');
+        const failure = new Error(data.error || L('OpenCode недоступен', 'OpenCode is unavailable'));
         failure.openCodeDown = true;
         throw failure;
       }
@@ -969,7 +1253,7 @@
   // ===== Имена, карточки агентов =====
   function displayName(key) {
     const raw = (state.settings.agents[key].name || '').trim();
-    return raw || `Агент ${key.toUpperCase()}`;
+    return raw || L(`Агент ${key.toUpperCase()}`, `Agent ${key.toUpperCase()}`);
   }
 
   function firstLetter(name) {
@@ -979,12 +1263,12 @@
 
   function agentProviderLabel(key) {
     const agent = state.settings.agents[key];
-    if (agent.provider === 'demo') return 'демо';
+    if (agent.provider === 'demo') return L('демо', 'demo');
     if (agent.provider === 'opencode') {
       const modelLabel =
         agent.ocModel && agent.ocModelProvider
           ? ocModelDisplayName(agent)
-          : 'модель OpenCode по умолчанию';
+          : L('модель OpenCode по умолчанию', 'OpenCode default model');
       return `OpenCode: ${ocAgentName(agent.ocAgent)} / ${modelLabel}`;
     }
     return (agent.model || '').trim() || '—';
@@ -995,7 +1279,9 @@
     const badge = card.querySelector('[data-badge]');
     const typing = Boolean(state.typing[key]);
     if (badge) {
-      badge.textContent = typing ? 'печатает…' : `Агент ${key.toUpperCase()}`;
+      badge.textContent = typing
+        ? L('печатает…', 'typing…')
+        : L(`Агент ${key.toUpperCase()}`, `Agent ${key.toUpperCase()}`);
       badge.classList.toggle('typing', typing);
     }
     card.classList.toggle('is-typing', typing);
@@ -1073,12 +1359,12 @@
     const ocDirInput = card.querySelector('[data-field="ocDirectory"]');
 
     modelInput.disabled = demo || isOc;
-    modelInput.placeholder = demo ? 'demo' : preset.model || 'например, gpt-4o-mini';
+    modelInput.placeholder = demo ? 'demo' : preset.model || L('например, gpt-4o-mini', 'e.g. gpt-4o-mini');
     card.querySelectorAll('.api-only input').forEach((input) => {
       input.disabled = demo || isOc;
     });
     baseInput.placeholder = preset.baseUrl || 'https://api.example.com/v1';
-    keyInput.placeholder = agent.provider === 'ollama' ? 'не требуется' : 'sk-...';
+    keyInput.placeholder = agent.provider === 'ollama' ? L('не требуется', 'not required') : 'sk-...';
     if (keyBtn) keyBtn.disabled = demo || isOc;
     if (ocSelect) ocSelect.disabled = !(isOc && state.opencode.available);
     if (ocModelSelect) ocModelSelect.disabled = !(isOc && state.opencode.available);
@@ -1253,7 +1539,7 @@
       const isImage = Boolean(att.mime && att.mime.startsWith('image/') && att.dataUrl);
       const chip = h('div', `msg-file${isImage ? ' preview' : ''}`);
       const meta = h('div', 'msg-file-meta');
-      const name = h('span', 'msg-file-name', att.name || 'файл');
+      const name = h('span', 'msg-file-name', att.name || L('файл', 'file'));
       name.title = att.name || '';
       meta.append(name, h('span', 'msg-file-size', formatBytes(att.size)));
       if (isImage) {
@@ -1287,7 +1573,7 @@
     const name = h(
       'span',
       'msg-name',
-      isModerator ? (msg.opening ? 'Тема диалога' : 'Модератор') : msg.name
+      isModerator ? (msg.opening ? L('Тема диалога', 'Topic') : L('Модератор', 'Moderator')) : msg.name
     );
     meta.appendChild(name);
 
@@ -1299,7 +1585,7 @@
         modelEl = h('span', 'msg-model', msg.model);
         meta.appendChild(modelEl);
       }
-      if (msg.demo) meta.appendChild(h('span', 'msg-demo', 'демо'));
+      if (msg.demo) meta.appendChild(h('span', 'msg-demo', L('демо', 'demo')));
       durationEl = h('span', 'msg-duration');
       durationEl.hidden = true;
       meta.appendChild(durationEl);
@@ -1324,7 +1610,7 @@
       thinkingEl.className = 'thinking';
       thinkingEl.hidden = true;
       const summary = document.createElement('summary');
-      summary.textContent = 'Размышления модели';
+      summary.textContent = L('Размышления модели', 'Model reasoning');
       thinkingTextEl = h('div', 'thinking-text');
       thinkingEl.append(summary, thinkingTextEl);
 
@@ -1410,7 +1696,7 @@
     const demo = agent.provider === 'demo';
     let modelLabel = '';
     if (agent.provider === 'opencode') modelLabel = `OpenCode · ${ocModelDisplayName(agent)}`;
-    else if (!demo) modelLabel = (agent.model || '').trim() || 'модель не задана';
+    else if (!demo) modelLabel = (agent.model || '').trim() || L('модель не задана', 'model not set');
     return createMessage({
       role: 'agent',
       key,
@@ -1427,7 +1713,7 @@
 
   function addRoundDivider(round) {
     el.emptyState.hidden = true;
-    el.feed.appendChild(h('div', 'round-divider', `Раунд ${round}`));
+    el.feed.appendChild(h('div', 'round-divider', L(`Раунд ${round}`, `Round ${round}`)));
     scrollToBottom(true);
   }
 
@@ -1455,14 +1741,17 @@
     }
     refs.tools.hidden = false;
     const names = Array.from(new Set(msg.tools.map((tool) => tool.name))).slice(0, 4).join(', ');
-    refs.toolsSummary.textContent = `Инструменты (${msg.tools.length}): ${names}`;
+    refs.toolsSummary.textContent = L(
+      `Инструменты (${msg.tools.length}): ${names}`,
+      `Tools (${msg.tools.length}): ${names}`
+    );
     refs.toolsList.innerHTML = '';
     const labels = {
-      started: 'подготовка…',
-      called: 'выполняется…',
-      success: 'готово',
-      failed: 'ошибка',
-      done: 'завершено'
+      started: L('подготовка…', 'preparing…'),
+      called: L('выполняется…', 'running…'),
+      success: L('готово', 'done'),
+      failed: L('ошибка', 'failed'),
+      done: L('завершено', 'finished')
     };
     for (const tool of msg.tools) {
       const item = h('li', `tool-item tool-${tool.status}`, `${tool.name} — ${labels[tool.status] || tool.status}`);
@@ -1478,7 +1767,7 @@
     if (!tool) {
       tool = {
         id: event.id || `tool-${msg.tools.length + 1}`,
-        name: event.name || 'инструмент',
+        name: event.name || L('инструмент', 'tool'),
         status: event.status || 'called',
         error: ''
       };
@@ -1530,11 +1819,14 @@
     removePermissionBox(msg, perm.id);
     const box = h('div', 'permission-box');
     box.dataset.requestId = perm.id;
-    box.appendChild(h('div', 'permission-title', '🔐 Агент просит разрешение'));
+    box.appendChild(h('div', 'permission-title', L('🔐 Агент просит разрешение', '🔐 Agent requests permission')));
 
     const desc = h('div', 'permission-desc');
     const resources = Array.isArray(perm.resources) ? perm.resources.join(', ') : String(perm.resources || '');
-    let text = `Действие «${perm.action || 'не указано'}»: ${resources || '—'}`;
+    let text = L(
+      `Действие «${perm.action || 'не указано'}»: ${resources || '—'}`,
+      `Action “${perm.action || 'unspecified'}”: ${resources || '—'}`
+    );
     if (perm.message) text += `\n${perm.message}`;
     desc.textContent = text;
     box.appendChild(desc);
@@ -1550,9 +1842,27 @@
       return button;
     };
     actions.append(
-      makeButton('Разрешить', 'perm-allow', 'once', 'Разрешить это действие один раз'),
-      makeButton('Всегда', 'perm-always', 'always', 'Разрешить это действие и запомнить правило в OpenCode'),
-      makeButton('Отклонить', 'perm-reject', 'reject', 'Отклонить действие')
+      makeButton(
+        L('Разрешить', 'Allow'),
+        'perm-allow',
+        'once',
+        L('Разрешить это действие один раз', 'Allow this action once')
+      ),
+      makeButton(
+        L('Всегда', 'Always'),
+        'perm-always',
+        'always',
+        L(
+          'Разрешить это действие и запомнить правило в OpenCode',
+          'Allow this action and remember the rule in OpenCode'
+        )
+      ),
+      makeButton(
+        L('Отклонить', 'Deny'),
+        'perm-reject',
+        'reject',
+        L('Отклонить действие', 'Deny this action')
+      )
     );
     box.appendChild(actions);
     msg.el.perms.appendChild(box);
@@ -1581,16 +1891,19 @@
       refs.text.classList.remove('msg-text-muted');
       refs.text.innerHTML = formatText(msg.text);
     } else if (msg.aborted && !msg.error) {
-      refs.text.textContent = 'Ответ прерван.';
+      refs.text.textContent = L('Ответ прерван.', 'Response interrupted.');
       refs.text.classList.add('msg-text-muted');
     } else if (!msg.error && msg.thinking) {
-      refs.text.textContent = 'Модель не выдала финальный текст ответа.';
+      refs.text.textContent = L(
+        'Модель не выдала финальный текст ответа.',
+        'The model did not produce a final text response.'
+      );
       refs.text.classList.add('msg-text-muted');
     }
 
     if (msg.aborted && msg.text) {
       refs.note.hidden = false;
-      refs.note.textContent = 'остановлено';
+      refs.note.textContent = L('остановлено', 'stopped');
     }
 
     if (msg.error) {
@@ -1601,8 +1914,8 @@
 
     if (refs.duration && typeof msg.duration === 'number') {
       refs.duration.hidden = false;
-      refs.duration.textContent = `${Math.max(0.1, msg.duration).toFixed(1)} с`;
-      refs.duration.title = 'Время ответа';
+      refs.duration.textContent = `${Math.max(0.1, msg.duration).toFixed(1)} ${L('с', 's')}`;
+      refs.duration.title = L('Время ответа', 'Response time');
     }
 
     if (msg.thinking) refs.thinking.hidden = false;
@@ -1611,41 +1924,65 @@
 
   // ===== Статус и кнопки =====
   function statusInfo() {
+    const roundWord = (n) => L(`раунд ${n}`, `round ${n}`);
     switch (state.status) {
       case 'running': {
         const round = Math.max(1, state.round);
-        if (state.stopRequested) return { text: 'Останавливаю диалог…', state: 'paused' };
+        if (state.stopRequested) {
+          return { text: L('Останавливаю диалог…', 'Stopping the dialogue…'), state: 'paused' };
+        }
         if (state.pauseRequested) {
-          return { text: `Завершаю раунд ${round} из ${state.totalRounds}…`, state: 'running' };
+          return {
+            text: L(`Завершаю раунд ${round} из ${state.totalRounds}…`, `Finishing round ${round} of ${state.totalRounds}…`),
+            state: 'running'
+          };
         }
         if (state.betweenRounds) {
           return {
-            text: `Раунд ${round} из ${state.totalRounds} · пауза ${state.settings.delay} с`,
+            text: L(
+              `Раунд ${round} из ${state.totalRounds} · пауза ${state.settings.delay} с`,
+              `Round ${round} of ${state.totalRounds} · pause ${state.settings.delay} s`
+            ),
             state: 'running'
           };
         }
         const typingNames = AGENT_KEYS.filter((key) => state.typing[key]).map(displayName);
         if (typingNames.length === 0) {
-          return { text: `Раунд ${round} из ${state.totalRounds} · подготовка…`, state: 'running' };
+          return {
+            text: L(`Раунд ${round} из ${state.totalRounds} · подготовка…`, `Round ${round} of ${state.totalRounds} · preparing…`),
+            state: 'running'
+          };
         }
         if (typingNames.length === 1) {
-          return { text: `Раунд ${round} из ${state.totalRounds} · печатает ${typingNames[0]}…`, state: 'running' };
+          return {
+            text: L(
+              `Раунд ${round} из ${state.totalRounds} · печатает ${typingNames[0]}…`,
+              `Round ${round} of ${state.totalRounds} · ${typingNames[0]} is typing…`
+            ),
+            state: 'running'
+          };
         }
         return {
-          text: `Раунд ${round} из ${state.totalRounds} · печатают ${typingNames.join(' и ')}…`,
+          text: L(
+            `Раунд ${round} из ${state.totalRounds} · печатают ${typingNames.join(' и ')}…`,
+            `Round ${round} of ${state.totalRounds} · ${typingNames.join(' and ')} are typing…`
+          ),
           state: 'running'
         };
       }
       case 'paused':
-        return { text: `Пауза · осталось раундов: ${state.remainingRounds}`, state: 'paused' };
+        return {
+          text: L(`Пауза · осталось раундов: ${state.remainingRounds}`, `Paused · rounds remaining: ${state.remainingRounds}`),
+          state: 'paused'
+        };
       case 'done':
-        return { text: 'Диалог завершён', state: 'done' };
+        return { text: L('Диалог завершён', 'Dialogue complete'), state: 'done' };
       case 'stopped':
-        return { text: 'Остановлено', state: 'idle' };
+        return { text: L('Остановлено', 'Stopped'), state: 'idle' };
       case 'error':
-        return { text: 'Ошибка API — проверьте настройки', state: 'error' };
+        return { text: L('Ошибка API — проверьте настройки', 'API error — check the settings'), state: 'error' };
       default:
-        return { text: 'Готов к диалогу', state: 'idle' };
+        return { text: L('Готов к диалогу', 'Ready to chat'), state: 'idle' };
     }
   }
 
@@ -1674,20 +2011,20 @@
     el.stopBtn.hidden = !active;
     el.startBtn.disabled = active;
     el.startBtn.innerHTML = state.messages.length
-      ? `${iconSvg('refresh')}<span>Новый диалог</span>`
-      : `${iconSvg('play')}<span>Старт</span>`;
+      ? `${iconSvg('refresh')}<span>${L('Новый диалог', 'New dialogue')}</span>`
+      : `${iconSvg('play')}<span>${L('Старт', 'Start')}</span>`;
 
     if (status === 'paused') {
       el.pauseBtn.disabled = false;
-      el.pauseBtn.innerHTML = `${iconSvg('play')}<span>Продолжить</span>`;
+      el.pauseBtn.innerHTML = `${iconSvg('play')}<span>${L('Продолжить', 'Resume')}</span>`;
     } else {
       el.pauseBtn.disabled = state.pauseRequested;
       el.pauseBtn.innerHTML = state.pauseRequested
-        ? `${iconSvg('pause')}<span>Завершаю раунд…</span>`
-        : `${iconSvg('pause')}<span>Пауза</span>`;
+        ? `${iconSvg('pause')}<span>${L('Завершаю раунд…', 'Finishing round…')}</span>`
+        : `${iconSvg('pause')}<span>${L('Пауза', 'Pause')}</span>`;
     }
     el.stopBtn.disabled = state.stopRequested;
-    el.stopBtn.innerHTML = `${iconSvg('stop')}<span>Стоп</span>`;
+    el.stopBtn.innerHTML = `${iconSvg('stop')}<span>${L('Стоп', 'Stop')}</span>`;
 
     el.clearBtn.disabled = running;
     el.exportBtn.disabled = state.messages.length === 0;
@@ -1707,11 +2044,20 @@
     if (el.attachBtn) el.attachBtn.disabled = running;
     if (el.humanFileInput) el.humanFileInput.disabled = running;
     if (running) {
-      el.humanInput.placeholder = 'Агенты печатают… дождитесь ответа или нажмите «Стоп»';
+      el.humanInput.placeholder = L(
+        'Агенты печатают… дождитесь ответа или нажмите «Стоп»',
+        'Agents are typing… wait for a reply or press “Stop”'
+      );
     } else if (status === 'paused') {
-      el.humanInput.placeholder = 'Продолжить диалог репликой модератора…';
+      el.humanInput.placeholder = L(
+        'Продолжить диалог репликой модератора…',
+        'Continue the dialogue as the moderator…'
+      );
     } else {
-      el.humanInput.placeholder = 'Вмешаться в диалог как модератор…';
+      el.humanInput.placeholder = L(
+        'Вмешаться в диалог как модератор…',
+        'Join the dialogue as the moderator…'
+      );
     }
 
     updateStatus();
@@ -1736,35 +2082,41 @@
     for (const key of AGENT_KEYS) {
       const agent = state.settings.agents[key];
       if (agent.provider === 'demo') continue;
-      const who = `Агент «${displayName(key)}»`;
+      const who = L(`Агент «${displayName(key)}»`, `Agent “${displayName(key)}”`);
       if (agent.provider === 'opencode') {
         if (!state.opencode.available) {
           showToast(
-            `${who}: OpenCode недоступен. Запустите start-duet.bat и приложение OpenCode, затем нажмите ↻ в панели агентов.`,
+            L(
+              `${who}: OpenCode недоступен. Запустите start-duet.bat и приложение OpenCode, затем нажмите ↻ в панели агентов.`,
+              `${who}: OpenCode is unavailable. Run start-duet.bat and the OpenCode app, then press ↻ in the agents panel.`
+            ),
             'error'
           );
           focusField(key, 'ocAgent');
           return false;
         }
         if (!agent.ocAgent || !ocAgentInfo(agent.ocAgent)) {
-          showToast(`${who}: выберите агента OpenCode.`, 'error');
+          showToast(L(`${who}: выберите агента OpenCode.`, `${who}: select an OpenCode agent.`), 'error');
           focusField(key, 'ocAgent');
           return false;
         }
         continue;
       }
       if (!agent.baseUrl.trim()) {
-        showToast(`${who}: укажите Base URL провайдера.`, 'error');
+        showToast(L(`${who}: укажите Base URL провайдера.`, `${who}: specify the provider Base URL.`), 'error');
         focusField(key, 'baseUrl');
         return false;
       }
       if (!agent.model.trim()) {
-        showToast(`${who}: укажите название модели.`, 'error');
+        showToast(L(`${who}: укажите название модели.`, `${who}: specify the model name.`), 'error');
         focusField(key, 'model');
         return false;
       }
       if (KEY_REQUIRED.has(agent.provider) && !agent.apiKey.trim()) {
-        showToast(`${who}: укажите API-ключ для выбранного провайдера.`, 'error');
+        showToast(
+          L(`${who}: укажите API-ключ для выбранного провайдера.`, `${who}: specify an API key for the selected provider.`),
+          'error'
+        );
         focusField(key, 'apiKey');
         return false;
       }
@@ -1811,7 +2163,10 @@
     readScenarioInputs();
     const topic = state.settings.topic.trim();
     if (!topic) {
-      showToast('Напишите тему диалога — хотя бы одно предложение.', 'error');
+      showToast(
+        L('Напишите тему диалога — хотя бы одно предложение.', 'Enter a dialogue topic — at least one sentence.'),
+        'error'
+      );
       el.topic.focus();
       return;
     }
@@ -1862,7 +2217,7 @@
       el.humanInput.focus();
       return;
     }
-    if (!text) text = 'Посмотрите прикреплённые файлы.';
+    if (!text) text = L('Посмотрите прикреплённые файлы.', 'Please take a look at the attached files.');
     if (!validateAgents()) return;
 
     el.humanInput.value = '';
@@ -1965,7 +2320,7 @@
 
   // ===== Запросы к агентам =====
   function friendlyError(error) {
-    if (!error) return 'Неизвестная ошибка.';
+    if (!error) return L('Неизвестная ошибка.', 'Unknown error.');
     if (typeof error === 'string') return error;
     return error.message || String(error);
   }
@@ -2012,6 +2367,19 @@
   function buildSystemPrompt(key, otherKey) {
     const agent = state.settings.agents[key];
     const otherName = displayName(otherKey);
+    if (currentLang() === 'en') {
+      const role = (agent.systemPrompt || '').trim() || 'You are a thoughtful discussion participant.';
+      return [
+        role,
+        `You are taking part in a text dialogue between two AI agents moderated by a human. Your interlocutor is an agent named “${otherName}”.`,
+        'Rules:',
+        '- Address the topic and the latest message; move the discussion forward.',
+        '- Do not repeat what has already been said: if you agree, add something new; if not, argue on the merits.',
+        '- Write 2–5 sentences unless the topic clearly requires more.',
+        '- Do not write replies for the other agent and do not start with your own or their name.',
+        '- Reply in the language of the topic (English by default).'
+      ].join('\n');
+    }
     const role = (agent.systemPrompt || '').trim() || 'Ты — вдумчивый участник дискуссии.';
     return [
       role,
@@ -2044,22 +2412,33 @@
         if (attachments.length) {
           const chunks = [];
           for (const att of attachments) {
-            const label = `--- Вложение: ${att.name} (${att.mime || 'файл'}, ${formatBytes(att.size)}) ---`;
+            const label = L(
+              `--- Вложение: ${att.name} (${att.mime || 'файл'}, ${formatBytes(att.size)}) ---`,
+              `--- Attachment: ${att.name} (${att.mime || 'file'}, ${formatBytes(att.size)}) ---`
+            );
             let content;
             if (att.textContent && attachmentBudget > 0) {
               const piece = att.textContent.slice(0, Math.min(attachmentBudget, att.textContent.length));
               attachmentBudget -= piece.length;
-              content = piece + (piece.length < att.textContent.length ? '\n… [содержимое обрезано]' : '');
+              content =
+                piece +
+                (piece.length < att.textContent.length ? L('\n… [содержимое обрезано]', '\n… [content truncated]') : '');
             } else if (att.textContent) {
-              content = '[содержимое не включено: превышен лимит текста вложений]';
+              content = L(
+                '[содержимое не включено: превышен лимит текста вложений]',
+                '[content omitted: attachment text limit exceeded]'
+              );
             } else {
-              content = '[бинарное вложение: текст не извлечён; OpenCode-агенты получают такие файлы напрямую]';
+              content = L(
+                '[бинарное вложение: текст не извлечён; OpenCode-агенты получают такие файлы напрямую]',
+                '[binary attachment: no text extracted; OpenCode agents receive such files directly]'
+              );
             }
             chunks.push(`${label}\n${content}`);
           }
-          bodyText = `${text || 'Прикреплённые файлы:'}\n\n${chunks.join('\n\n')}`;
+          bodyText = `${text || L('Прикреплённые файлы:', 'Attached files:')}\n\n${chunks.join('\n\n')}`;
         }
-        if (bodyText) push('user', `Модератор: ${bodyText}`);
+        if (bodyText) push('user', L(`Модератор: ${bodyText}`, `Moderator: ${bodyText}`));
       } else if (msg.role === 'agent') {
         if (msg.error || !(msg.text || '').trim()) continue;
         if (msg.key === key) push('assistant', msg.text.trim());
@@ -2072,9 +2451,9 @@
   async function streamProviderReply(key, otherKey, context, signal, onDelta, onThinking) {
     const agent = state.settings.agents[key];
     const endpoint = resolveEndpoint(agent.baseUrl);
-    if (!endpoint) throw new Error('Не указан Base URL API.');
+    if (!endpoint) throw new Error(L('Не указан Base URL API.', 'API Base URL is not specified.'));
     const model = (agent.model || '').trim();
-    if (!model) throw new Error('Не указана модель.');
+    if (!model) throw new Error(L('Не указана модель.', 'Model is not specified.'));
 
     const headers = { 'Content-Type': 'application/json' };
     const apiKey = (agent.apiKey || '').trim();
@@ -2102,7 +2481,10 @@
     } catch (error) {
       if (error && error.name === 'AbortError') throw error;
       throw new Error(
-        'Не удалось связаться с API. Проверьте Base URL, соединение и CORS: запрос идёт напрямую из браузера.'
+        L(
+          'Не удалось связаться с API. Проверьте Base URL, соединение и CORS: запрос идёт напрямую из браузера.',
+          'Could not reach the API. Check the Base URL, connection and CORS: the request goes directly from the browser.'
+        )
       );
     }
 
@@ -2131,7 +2513,11 @@
         }
       }
       detail = detail.replace(/\s+/g, ' ').slice(0, 320);
-      throw new Error(`API ответил ошибкой ${response.status}${detail ? ': ' + detail : ''}`);
+      throw new Error(
+        detail
+          ? L(`API ответил ошибкой ${response.status}: ${detail}`, `API returned error ${response.status}: ${detail}`)
+          : L(`API ответил ошибкой ${response.status}`, `API returned error ${response.status}`)
+      );
     }
 
     const contentType = (response.headers.get('content-type') || '').toLowerCase();
@@ -2143,7 +2529,7 @@
       try {
         data = JSON.parse(raw);
       } catch (_) {
-        throw new Error('API вернул некорректный JSON.');
+        throw new Error(L('API вернул некорректный JSON.', 'API returned invalid JSON.'));
       }
       if (data && data.error) {
         const msg =
@@ -2156,7 +2542,7 @@
         message.reasoning_content != null ? message.reasoning_content : message.reasoning
       );
       const text = extractText(message.content);
-      if (!text && !reasoning) throw new Error('Модель вернула пустой ответ.');
+      if (!text && !reasoning) throw new Error(L('Модель вернула пустой ответ.', 'The model returned an empty response.'));
       if (reasoning) onThinking(reasoning);
       if (text) onDelta(text);
       return;
@@ -2233,7 +2619,9 @@
       }
     }
 
-    if (!gotText && !gotAnyContent) throw new Error('Модель вернула пустой ответ.');
+    if (!gotText && !gotAnyContent) {
+      throw new Error(L('Модель вернула пустой ответ.', 'The model returned an empty response.'));
+    }
   }
 
   function makeDemoReply(key, context) {
@@ -2246,23 +2634,25 @@
     const humanTurn = !opening && lastCtx && lastCtx.role === 'moderator';
     const lastOther = [...agentMessages].reverse().find((m) => m.key === otherKey);
     const topicSource = context.find((m) => m.role === 'moderator');
-    const topic = shorten(topicSource ? topicSource.text : el.topic.value, 90) || 'тема обсуждения';
+    const texts = demoTexts();
+    const topicFallback = L('тема обсуждения', 'the topic');
+    const topic = shorten(topicSource ? topicSource.text : el.topic.value, 90) || topicFallback;
     const quoteSource = humanTurn ? lastCtx : lastOther || lastCtx || topicSource;
     const cleanQuote = shorten(quoteSource ? quoteSource.text : topic, 78)
       .replace(/[«»"]/g, '')
       .replace(/\s+/g, ' ')
       .trim()
       .replace(/[.,;:!?…]+$/u, '');
-    const quote = cleanQuote || 'тема обсуждения';
+    const quote = cleanQuote || topicFallback;
 
     const pick = (list) => list[(ownCount + (humanTurn ? 1 : 0)) % list.length];
     let template;
     if (opening) {
-      template = pick(key === 'a' ? DEMO_OPENING_A : DEMO_OPENING_B);
+      template = pick(key === 'a' ? texts.openingA : texts.openingB);
     } else if (humanTurn) {
-      template = pick(key === 'a' ? DEMO_HUMAN_A : DEMO_HUMAN_B);
+      template = pick(key === 'a' ? texts.humanA : texts.humanB);
     } else {
-      template = pick(key === 'a' ? DEMO_REPLY_A : DEMO_REPLY_B);
+      template = pick(key === 'a' ? texts.replyA : texts.replyB);
     }
 
     let text = template
@@ -2271,18 +2661,7 @@
       .replaceAll('{quote}', quote);
 
     if (!opening && !humanTurn && ownCount >= 2) {
-      const extras =
-        key === 'a'
-          ? [
-              'Если свести к одному шагу: сначала короткий пилот на две недели, потом решение о масштабе.',
-              'Итог по моей позиции: эксперимент оправдан, но только с заранее согласованными метриками.',
-              'Практический вывод: фиксируем базу, запускаем пилот и сверяем результат с контрольной группой.'
-            ]
-          : [
-              'Итог: я за пилот, но с правом вето у фактов.',
-              'Резюме: сначала проверяем на малом, потом спорим о большом.',
-              'Условие моей поддержки: понятная точка выхода и честные цифры до старта.'
-            ];
+      const extras = key === 'a' ? texts.extrasA : texts.extrasB;
       text += ' ' + extras[ownCount % extras.length];
     }
     return text;
@@ -2301,12 +2680,19 @@
 
   async function ensureOcSession(key) {
     const agent = state.settings.agents[key];
-    if (agent.provider !== 'opencode') throw new Error('Агент не использует OpenCode.');
+    if (agent.provider !== 'opencode') {
+      throw new Error(L('Агент не использует OpenCode.', 'This agent does not use OpenCode.'));
+    }
     if (!state.opencode.available) {
-      throw new Error('OpenCode недоступен. Запустите start-duet.bat и приложение OpenCode.');
+      throw new Error(
+        L(
+          'OpenCode недоступен. Запустите start-duet.bat и приложение OpenCode.',
+          'OpenCode is unavailable. Run start-duet.bat and the OpenCode app.'
+        )
+      );
     }
     const ocAgent = agent.ocAgent;
-    if (!ocAgent) throw new Error('Не выбран агент OpenCode.');
+    if (!ocAgent) throw new Error(L('Не выбран агент OpenCode.', 'No OpenCode agent selected.'));
     const directory = (agent.ocDirectory || '').trim();
     const modelId = (agent.ocModel || '').trim();
     const modelProvider = (agent.ocModelProvider || '').trim();
@@ -2325,7 +2711,7 @@
 
     const topicSource = state.messages.find((message) => message.role === 'moderator');
     const titleTopic = shorten(topicSource ? topicSource.text : state.settings.topic, 46);
-    const title = `Дуэт · ${displayName(key)}${titleTopic ? ' · ' + titleTopic : ''}`;
+    const title = `${L('Дуэт', 'Duet')} · ${displayName(key)}${titleTopic ? ' · ' + titleTopic : ''}`;
     const createPayload = { agent: ocAgent, title, directory: directory || undefined };
     if (modelId && modelProvider) {
       createPayload.model = { providerID: modelProvider, id: modelId };
@@ -2335,44 +2721,84 @@
       data = await bridgeJson('/api/opencode/session', createPayload);
     } catch (error) {
       if (error && error.bridgeOffline) {
-        throw new Error('Локальный мост OpenCode недоступен. Запустите start-duet.bat из папки duet-ai-chat.');
+        throw new Error(
+          L(
+            'Локальный мост OpenCode недоступен. Запустите start-duet.bat из папки duet-ai-chat.',
+            'The local OpenCode bridge is unavailable. Run start-duet.bat from the duet-ai-chat folder.'
+          )
+        );
       }
       throw error;
     }
-    if (!data || !data.id) throw new Error('OpenCode не вернул идентификатор сессии.');
+    if (!data || !data.id) {
+      throw new Error(L('OpenCode не вернул идентификатор сессии.', 'OpenCode did not return a session id.'));
+    }
     const session = { id: data.id, agent: ocAgent, directory, modelId, modelProvider, seenCount: 0 };
     state.ocSessions[key] = session;
     return session;
   }
 
   function buildOpenCodePrompt(key, otherKey, session, contextSnapshot) {
+    const en = currentLang() === 'en';
     const otherName = displayName(otherKey);
     const isInitial = session.seenCount === 0;
     const fresh = contextSnapshot.slice(session.seenCount);
+    const moderatorTag = en ? '[Moderator]' : '[Модератор]';
     const lines = [];
     for (const message of fresh) {
       if (message.role === 'moderator') {
         const text = (message.text || '').trim();
         const attachments = Array.isArray(message.attachments) ? message.attachments : [];
         const attNote = attachments.length
-          ? ` (вложения: ${attachments.map((att) => att.name || 'файл').join(', ')})`
+          ? ` (${en ? 'attachments' : 'вложения'}: ${attachments
+              .map((att) => att.name || (en ? 'file' : 'файл'))
+              .join(', ')})`
           : '';
-        if (text || attNote) lines.push(`[Модератор]: ${text || 'прикреплённые файлы'}${attNote}`);
+        if (text || attNote) {
+          lines.push(`${moderatorTag}: ${text || (en ? 'attached files' : 'прикреплённые файлы')}${attNote}`);
+        }
       } else if (message.role === 'agent') {
         if (message.error || !(message.text || '').trim()) continue;
         if (message.key === key) {
-          if (isInitial) lines.push(`[Ты]: ${message.text.trim()}`);
+          if (isInitial) lines.push(`[${en ? 'You' : 'Ты'}]: ${message.text.trim()}`);
         } else {
           lines.push(`[${message.name || displayName(otherKey)}]: ${message.text.trim()}`);
         }
       }
+    }
+    if (en) {
+      const rules =
+        'You are taking part in a text discussion between two AI agents. Reply like a chat interlocutor: to the point, 2–5 sentences, without greetings or repetition. Do not write replies for the other agent. Use tools only if you really cannot answer without them.';
+      if (isInitial) {
+        const history = lines.length
+          ? lines.join('\n\n')
+          : `${moderatorTag}: ${(state.settings.topic || '').trim()}`;
+        return [
+          rules,
+          `Your interlocutor is ${otherName}.`,
+          '',
+          'Dialogue history so far:',
+          history,
+          '',
+          'Reply to the latest message and continue the discussion.'
+        ].join('\n');
+      }
+      const update = lines.length
+        ? lines.join('\n\n')
+        : '(no new messages — develop your thought and move the discussion forward)';
+      return [
+        'New messages in the dialogue:',
+        update,
+        '',
+        'Reply to the latest messages and continue the discussion. Do not repeat what has already been said.'
+      ].join('\n');
     }
     const rules =
       'Ты участвуешь в текстовой дискуссии двух ИИ-агентов. Отвечай как собеседник в чате: по существу, 2–5 предложений, без приветствий и повторений. Не пиши реплики за собеседника. Инструменты используй только если без них действительно не обойтись.';
     if (isInitial) {
       const history = lines.length
         ? lines.join('\n\n')
-        : `[Модератор]: ${(state.settings.topic || '').trim()}`;
+        : `${moderatorTag}: ${(state.settings.topic || '').trim()}`;
       return [
         rules,
         `Твой собеседник — ${otherName}.`,
@@ -2400,7 +2826,7 @@
     for (const message of fresh) {
       if (message.role !== 'moderator' || !Array.isArray(message.attachments)) continue;
       for (const att of message.attachments) {
-        if (att && att.dataUrl) files.push({ uri: att.dataUrl, name: att.name || 'файл' });
+        if (att && att.dataUrl) files.push({ uri: att.dataUrl, name: att.name || L('файл', 'file') });
       }
     }
     return files;
@@ -2428,7 +2854,12 @@
     } catch (error) {
       state.ocActive.delete(session.id);
       if (error && error.name === 'AbortError') throw error;
-      throw new Error('Не удалось подключиться к локальному мосту OpenCode. Запустите start-duet.bat из папки duet-ai-chat.');
+      throw new Error(
+        L(
+          'Не удалось подключиться к локальному мосту OpenCode. Запустите start-duet.bat из папки duet-ai-chat.',
+          'Could not connect to the local OpenCode bridge. Run start-duet.bat from the duet-ai-chat folder.'
+        )
+      );
     }
 
     if (!response.ok) {
@@ -2440,7 +2871,10 @@
       } catch (_) {
         detail = '';
       }
-      throw new Error(detail || `Мост OpenCode ответил ошибкой ${response.status}`);
+      throw new Error(
+        detail ||
+          L(`Мост OpenCode ответил ошибкой ${response.status}`, `OpenCode bridge returned error ${response.status}`)
+      );
     }
 
     try {
@@ -2482,7 +2916,7 @@
             done = true;
             if (!event.ok) {
               if (event.aborted) throw new DOMException('Aborted', 'AbortError');
-              throw new Error(event.error || 'Ошибка выполнения в OpenCode');
+              throw new Error(event.error || L('Ошибка выполнения в OpenCode', 'OpenCode execution error'));
             }
             break;
           default:
@@ -2524,8 +2958,11 @@
         if (!done && !(signal && signal.aborted)) {
           throw new Error(
             accepted
-              ? 'Соединение с мостом OpenCode прервалось до завершения ответа.'
-              : 'Мост OpenCode не прислал ответа.'
+              ? L(
+                  'Соединение с мостом OpenCode прервалось до завершения ответа.',
+                  'The connection to the OpenCode bridge was lost before the response finished.'
+                )
+              : L('Мост OpenCode не прислал ответа.', 'The OpenCode bridge sent no response.')
           );
         }
       } finally {
@@ -2559,8 +2996,8 @@
         if (meta.model && meta.model.id) {
           msg.el.model.textContent = `OpenCode · ${meta.model.id}`;
           const parts = [];
-          if (meta.agent) parts.push(`агент: ${meta.agent}`);
-          if (meta.model.providerID) parts.push(`провайдер: ${meta.model.providerID}`);
+          if (meta.agent) parts.push(`${L('агент', 'agent')}: ${meta.agent}`);
+          if (meta.model.providerID) parts.push(`${L('провайдер', 'provider')}: ${meta.model.providerID}`);
           if (parts.length) msg.el.model.title = parts.join(' · ');
         }
       };
@@ -2600,30 +3037,39 @@
   function exportMarkdown() {
     if (!state.messages.length) return;
     const settings = state.settings;
-    const modeLabel = settings.mode === 'sequential' ? 'по очереди' : 'одновременно';
+    const en = currentLang() === 'en';
+    const modeLabel =
+      settings.mode === 'sequential' ? L('по очереди', 'sequential') : L('одновременно', 'simultaneous');
     const lines = [
-      `# Диалог: ${shorten(settings.topic || 'без темы', 120)}`,
+      en
+        ? `# Dialogue: ${shorten(settings.topic || 'untitled', 120)}`
+        : `# Диалог: ${shorten(settings.topic || 'без темы', 120)}`,
       '',
-      `- Дата: ${new Date().toLocaleString('ru-RU')}`,
-      `- Агент A: ${displayName('a')} (${agentProviderLabel('a')})`,
-      `- Агент B: ${displayName('b')} (${agentProviderLabel('b')})`,
-      `- Режим: ${modeLabel}`,
+      en
+        ? `- Date: ${new Date().toLocaleString('en-US')}`
+        : `- Дата: ${new Date().toLocaleString('ru-RU')}`,
+      en ? `- Agent A: ${displayName('a')} (${agentProviderLabel('a')})` : `- Агент A: ${displayName('a')} (${agentProviderLabel('a')})`,
+      en ? `- Agent B: ${displayName('b')} (${agentProviderLabel('b')})` : `- Агент B: ${displayName('b')} (${agentProviderLabel('b')})`,
+      en ? `- Mode: ${modeLabel}` : `- Режим: ${modeLabel}`,
       ''
     ];
 
     let lastRound = 0;
     for (const msg of state.messages) {
       if (msg.round && msg.round !== lastRound) {
-        lines.push(`## Раунд ${msg.round}`, '');
+        lines.push(en ? `## Round ${msg.round}` : `## Раунд ${msg.round}`, '');
         lastRound = msg.round;
       }
       if (msg.role === 'moderator') {
-        lines.push(`**${msg.opening ? 'Тема' : 'Модератор'}:** ${msg.text}`, '');
+        const label = msg.opening ? L('Тема', 'Topic') : L('Модератор', 'Moderator');
+        lines.push(`**${label}:** ${msg.text}`, '');
       } else {
         let body = msg.text || '';
-        if (msg.error) body = `${body ? body + '\n\n' : ''}⚠️ Ошибка: ${msg.error}`;
-        if (!body) body = '*(пустой ответ)*';
-        if (msg.aborted) body += ' *(остановлено)*';
+        if (msg.error) {
+          body = `${body ? body + '\n\n' : ''}${L('⚠️ Ошибка:', '⚠️ Error:')} ${msg.error}`;
+        }
+        if (!body) body = L('*(пустой ответ)*', '*(empty response)*');
+        if (msg.aborted) body += ` ${L('*(остановлено)*', '*(stopped)*')}`;
         lines.push(`**${msg.name}:** ${body}`, '');
       }
     }
@@ -2640,7 +3086,7 @@
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast('Диалог сохранён в Markdown.', 'success');
+    showToast(L('Диалог сохранён в Markdown.', 'Dialogue saved as Markdown.'), 'success');
   }
 
   // ===== Авторазмер поля ввода =====
@@ -2795,6 +3241,12 @@
       saveSettings();
     });
 
+    if (el.langToggle) {
+      el.langToggle.addEventListener('click', () => {
+        applyLanguage(currentLang() === 'en' ? 'ru' : 'en');
+      });
+    }
+
     el.settingsToggle.addEventListener('click', () => {
       if (el.sidebar.classList.contains('open')) closeSidebar();
       else openSidebar();
@@ -2829,7 +3281,7 @@
       const reveal = input.type === 'password';
       input.type = reveal ? 'text' : 'password';
       toggle.innerHTML = iconSvg(reveal ? 'eyeOff' : 'eye');
-      const label = reveal ? 'Скрыть ключ' : 'Показать ключ';
+      const label = reveal ? L('Скрыть ключ', 'Hide key') : L('Показать ключ', 'Show key');
       toggle.setAttribute('aria-label', label);
       toggle.title = label;
     });
@@ -2976,7 +3428,13 @@
         dragDepth = 0;
         el.dropOverlay.classList.remove('show');
         if (state.status === 'running') {
-          showToast('Дождитесь ответа агентов или нажмите «Стоп», чтобы прикрепить файлы.', 'error');
+          showToast(
+            L(
+              'Дождитесь ответа агентов или нажмите «Стоп», чтобы прикрепить файлы.',
+              'Wait for the agents to finish or press “Stop” before attaching files.'
+            ),
+            'error'
+          );
           return;
         }
         await addFilesToQueue('human', event.dataTransfer.files);
@@ -3000,6 +3458,7 @@
       (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
     applyTheme(preferredTheme);
     applySettingsToInputs();
+    applyLanguage(state.settings.lang || DEFAULT_LANG, { skipSave: true, beforeInit: true });
     bindEvents();
     updateUI();
     refreshOpenCode({ firstRun: true });
