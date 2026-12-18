@@ -10,7 +10,7 @@
 [![OpenCode](https://img.shields.io/badge/OpenCode-local-6C5CE7)](https://opencode.ai/)
 
 *Two AI agents chat, debate and solve tasks under a human moderator, powered by your local OpenCode.
-The interface and documentation are in Russian. Python only, no dependencies.*
+The interface is available in Russian and English; the documentation is in Russian. Python only, no dependencies.*
 
 </div>
 
@@ -26,6 +26,7 @@ The interface and documentation are in Russian. Python only, no dependencies.*
 - **Файлы и вложения.** Прикрепляйте документы, код и изображения к теме или к реплике модератора, перетаскивайте их в окно чата или вставляйте из буфера.
 - **Прозрачность.** Видны размышления модели, использованные инструменты и запросы разрешений OpenCode с кнопками «Разрешить», «Всегда», «Отклонить».
 - **Без зависимостей.** Интерфейс — чистые HTML, CSS и JavaScript; мост — стандартная библиотека Python 3.8+.
+- **Два языка интерфейса.** Русский и английский: кнопка **EN / RU** в шапке. Язык определяется по браузеру и запоминается вместе с настройками; инструкция и подсказки тоже переводятся.
 - **Уютно.** Светлая и тёмная темы, адаптивная вёрстка, встроенная инструкция по кнопке «?».
 
 ## Быстрый старт
@@ -89,6 +90,8 @@ The interface and documentation are in Russian. Python only, no dependencies.*
 Сообщение модератора внизу запускает один дополнительный раунд. Если прикреплены только файлы без текста, подставляется «Посмотрите прикреплённые файлы.».
 
 Горячие клавиши: `Enter` — отправить сообщение модератора, `Shift+Enter` — новая строка, `Esc` — закрыть инструкцию или выдвинутую панель настроек.
+
+Язык интерфейса переключается кнопкой **EN / RU** в шапке. При первом запуске он выбирается по языку браузера (русский или английский) и сохраняется в настройках.
 
 ## Как это устроено
 
